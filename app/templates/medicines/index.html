@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Health Companion — Medicines</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #16261f;
+        --ink-soft: #4b5d55;
+        --paper: #f1f6f2;
+        --card: #ffffff;
+        --line: #dde6e0;
+
+        --teal-deep: #17342e;
+        --teal-mid: #2f7d69;
+        --teal-soft: #e6f1ec;
+
+        --coral: #e2694b;
+        --coral-soft: #fbe9e3;
+
+        --amber: #c98a1f;
+        --amber-soft: #faf1de;
+
+        --font-display: "Fraunces", serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "IBM Plex Mono", monospace;
+
+        --radius-lg: 1.25rem;
+        --radius-md: 0.85rem;
+        --radius-sm: 0.5rem;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        font-family: var(--font-body);
+        color: var(--ink);
+      }
+
+      .d-flex { display: flex; flex-wrap: nowrap; }
+      .flex-column { display: flex; flex-direction: column; }
+      .flex-grow-1 { flex: 1 1 auto; }
+      .p-2 { padding: 0.5rem; }
+      .p-3 { padding: 1rem; }
+      .p-4 { padding: 1.75rem; }
+      .px-4 { padding-left: 1.75rem; padding-right: 1.75rem; }
+      .py-3 { padding-top: 1rem; padding-bottom: 1rem; }
+      .mb-4 { margin-bottom: 1.5rem; }
+      .mb-3 { margin-bottom: 1rem; }
+      .mb-2 { margin-bottom: 0.75rem; }
+      .mb-0 { margin-bottom: 0; }
+      .mt-3 { margin-top: 1rem; }
+      .mt-4 { margin-top: 1.5rem; }
+      .me-2 { margin-right: 0.5rem; }
+      .me-3 { margin-right: 1rem; }
+      .row { display: flex; flex-wrap: wrap; margin: 0 -0.75rem; }
+      .row.g-3 { gap: 1rem; }
+      .row.g-4 { gap: 1.75rem; }
+      .col-12 { flex: 0 0 100%; max-width: 100%; padding: 0 0.75rem; }
+      .col-md-4 { flex: 0 0 33.333333%; max-width: 33.333333%; padding: 0 0.75rem; }
+      .col-md-5 { flex: 0 0 41.666667%; max-width: 41.666667%; padding: 0 0.75rem; }
+      .col-md-6 { flex: 0 0 50%; max-width: 50%; padding: 0 0.75rem; }
+      .col-md-7 { flex: 0 0 58.333333%; max-width: 58.333333%; padding: 0 0.75rem; }
+      .col-md-8 { flex: 0 0 66.666667%; max-width: 66.666667%; padding: 0 0.75rem; }
+      .col-lg-4 { flex: 0 0 33.333333%; max-width: 33.333333%; padding: 0 0.75rem; }
+      .col-lg-5 { flex: 0 0 41.666667%; max-width: 41.666667%; padding: 0 0.75rem; }
+      .col-lg-6 { flex: 0 0 50%; max-width: 50%; padding: 0 0.75rem; }
+      .col-lg-7 { flex: 0 0 58.333333%; max-width: 58.333333%; padding: 0 0.75rem; }
+      .three-card-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(240px, 1fr));
+        gap: 1.75rem;
+      }
+      @media (max-width: 1200px) {
+        .three-card-grid { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
+      }
+      @media (max-width: 900px) {
+        .three-card-grid { grid-template-columns: 1fr; }
+      }
+
+      /* ---- Sidebar ---- */
+      .sidebar {
+        width: 264px;
+        min-height: 100vh;
+        background: var(--teal-deep);
+        color: #f1f6f2;
+      }
+      .sidebar .brand-mark { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+      .sidebar .brand-mark .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); flex-shrink: 0; }
+      .sidebar h4 { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; margin: 0; color: #fff; }
+      .sidebar p { color: #a9c2b9; }
+      .sidebar .nav-link {
+        display: flex; align-items: center; gap: 0.6rem; text-decoration: none;
+        padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); margin-bottom: 0.25rem;
+        color: #cfe1da; font-size: 0.925rem; transition: background 0.15s ease, color 0.15s ease;
+      }
+      .sidebar .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+      .sidebar .nav-link.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
+
+      .main-content { background: var(--paper); }
+
+      .navbar {
+        display: flex; justify-content: space-between; align-items: center;
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      }
+      .navbar h5 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 0; color: var(--teal-deep); }
+      .navbar .eyebrow {
+        font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--teal-mid); display: block; margin-bottom: 0.2rem;
+      }
+
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+      .border-0 { border: 0 !important; }
+      .rounded-3 { border-radius: var(--radius-md); }
+      .rounded-4 { border-radius: var(--radius-lg); }
+      .shadow-sm { box-shadow: 0 12px 32px rgba(23, 52, 46, 0.06); }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+        padding: 0.8rem 1.15rem; border-radius: var(--radius-md); text-decoration: none;
+        border: 1px solid transparent; font-family: var(--font-body); font-weight: 600;
+        font-size: 0.925rem; cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      .btn-primary { background: var(--teal-mid); color: #fff; border-color: var(--teal-mid); }
+      .btn-primary:hover { background: #256656; }
+      .btn-outline-primary { background: transparent; color: var(--teal-mid); border-color: var(--teal-mid); }
+      .btn-outline-primary:hover { background: var(--teal-soft); }
+      .btn-sm { padding: 0.5rem 0.8rem; font-size: 0.8rem; }
+
+      .text-muted { color: var(--ink-soft); }
+      .small { font-size: 0.875rem; }
+
+      .alert { padding: 0.9rem 1.15rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.925rem; }
+      .alert.alert-success { background: var(--teal-soft); color: #1c5344; border: 1px solid #bfe0d2; }
+      .alert.alert-danger { background: var(--coral-soft); color: #9c3d26; border: 1px solid #f2c3b1; }
+      .alert.alert-warning { background: var(--amber-soft); color: #7a5804; border: 1px solid #eed6a0; }
+      .alert.alert-info { background: var(--teal-soft); color: #1b4f91; border: 1px solid #bfe0d2; }
+
+      .section-title { font-family: var(--font-display); font-weight: 500; font-size: 1.6rem; color: var(--teal-deep); margin: 0 0 0.35rem 0; }
+      .section-sub { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 1.25rem 0; }
+
+      .form-label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.85rem; color: var(--teal-deep); }
+      .form-control, .form-select {
+        width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm);
+        background: #fbfdfc; color: var(--ink); font-family: var(--font-body); font-size: 0.95rem;
+      }
+      .form-control:focus, .form-select:focus {
+        outline: none; border-color: var(--teal-mid); box-shadow: 0 0 0 4px var(--teal-soft); background: #fff;
+      }
+      .field-error { display: none; color: var(--coral); font-size: 0.78rem; margin-top: 0.3rem; font-family: var(--font-mono); }
+      .form-control.is-invalid { border-color: var(--coral); }
+      .form-control.is-invalid ~ .field-error { display: block; }
+
+      /* ---- Schedule pill toggles (replace plain checkboxes) ---- */
+      .schedule-group { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+      .schedule-pill { position: relative; }
+      .schedule-pill input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
+      .schedule-pill label {
+        display: flex; align-items: center; gap: 0.45rem;
+        padding: 0.65rem 1rem; border-radius: 999px;
+        border: 1px solid var(--line); background: #fbfdfc;
+        font-size: 0.85rem; color: var(--ink-soft); cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .schedule-pill input:checked ~ label {
+        background: var(--teal-mid); border-color: var(--teal-mid); color: #fff;
+      }
+      .schedule-pill input:focus-visible ~ label { outline: 2px solid var(--teal-mid); outline-offset: 2px; }
+
+      /* ---- Today's medicines ---- */
+      .med-today-item {
+        display: flex; justify-content: space-between; align-items: center;
+        background: #fbfdfc; border: 1px solid var(--line); border-radius: var(--radius-md);
+        padding: 0.75rem 1rem; margin-bottom: 0.55rem;
+      }
+      .med-today-item:last-child { margin-bottom: 0; }
+      .med-today-name { font-weight: 600; font-size: 0.9rem; }
+      .med-today-dose { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-soft); }
+      .schedule-badges { display: flex; gap: 0.3rem; margin-top: 0.35rem; }
+      .schedule-badge {
+        font-family: var(--font-mono); font-size: 0.65rem; padding: 0.12rem 0.4rem;
+        border-radius: 999px; background: var(--teal-soft); color: var(--teal-deep);
+      }
+
+      /* ---- All medicines list ---- */
+      .search-box input {
+        width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius-sm);
+        background: #fbfdfc; font-family: var(--font-body); font-size: 0.88rem; color: var(--ink); margin-bottom: 1rem;
+      }
+      .search-box input:focus {
+        outline: none; border-color: var(--teal-mid); box-shadow: 0 0 0 4px var(--teal-soft); background: #fff;
+      }
+      .med-list-item {
+        padding: 0.75rem 0;
+        border-bottom: 1px dashed var(--line);
+      }
+      .med-list-item:last-child { border-bottom: none; }
+      .med-list-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+      .med-list-name { font-weight: 600; font-size: 0.9rem; }
+      .med-list-meta { font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.15rem; }
+      .days-left-chip {
+        font-family: var(--font-mono); font-size: 0.68rem; padding: 0.2rem 0.5rem;
+        border-radius: 999px; background: var(--teal-soft); color: var(--teal-deep); white-space: nowrap; flex-shrink: 0;
+      }
+      .days-left-chip.ending-soon { background: var(--amber-soft); color: #7a5804; }
+      .days-left-chip.ended { background: #eef1ef; color: #6b7871; }
+
+      .empty-state { text-align: center; color: var(--ink-soft); padding: 1.5rem 1rem; font-size: 0.88rem; }
+
+      /* ---- Split screen layout ---- */
+      .split-screen {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 1.75rem;
+        margin: 0;
+      }
+      .split-screen > .split-col {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 0;
+      }
+      .info-column { display: flex; flex-direction: column; gap: 1.75rem; }
+      .add-column { display: flex; }
+      .add-column .card { width: 100%; }
+
+      @media (max-width: 992px) {
+        .d-flex { flex-wrap: wrap; }
+        .sidebar { width: 100%; min-height: auto; }
+        .col-lg-7, .col-lg-5, .col-12 { max-width: 100%; flex: 0 0 100%; }
+      }
+
+      @media (max-width: 700px) {
+        .split-screen { flex-wrap: wrap; }
+        .split-screen > .split-col { flex: 0 0 100%; max-width: 100%; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+
+      :focus-visible { outline: 2px solid var(--teal-mid); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <div class="d-flex">
+      <aside class="sidebar p-3">
+        <div class="brand-mark">
+          <span class="dot"></span>
+          <h4>AI Health Companion</h4>
+        </div>
+        <p class="text-muted small mb-4">Patient wellness and medical support</p>
+        <ul class="nav flex-column" style="list-style: none; margin: 0; padding: 0;">
+          {% if current_user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('reports.list_reports') }}">Reports</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('chatbot.chat') }}">AI Chat</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('diet.index') }}">Diet</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('exercise.index') }}">Exercise</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{{ url_for('medicines.index') }}">Medicines</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('appointments.index') }}">Appointments</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('pdf_generator.index') }}">PDF Summary</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('profile.index') }}">Profile</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Register</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+          {% endif %}
+        </ul>
+      </aside>
+
+      <main class="main-content p-4 flex-grow-1">
+        <nav class="navbar px-4 py-3 mb-4">
+          <div>
+            <span class="eyebrow">Stay on schedule</span>
+            <h5>Medicine tracker</h5>
+          </div>
+          <div>
+            {% if current_user.is_authenticated %}
+            <span class="me-3 small text-muted">Hello, {{ current_user.full_name }}</span>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login') }}">Sign In</a>
+            {% endif %}
+          </div>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="split-screen">
+          <!-- LEFT SIDE: Add a medicine -->
+          <div class="split-col add-column">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+              <h2 class="section-title">Add a medicine</h2>
+              <p class="section-sub">Set a schedule once and it'll show up under "Today's medicines" automatically.</p>
+
+              <form method="post" id="medicine-form" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="name">Medicine name</label>
+                    <input class="form-control" id="name" name="name" placeholder="Metformin" required />
+                    <span class="field-error">Enter the medicine name.</span>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="dosage">Dosage</label>
+                    <input class="form-control" id="dosage" name="dosage" placeholder="500 mg" required />
+                    <span class="field-error">Enter the dosage.</span>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="frequency">Frequency</label>
+                    <input class="form-control" id="frequency" name="frequency" placeholder="Twice daily" required />
+                    <span class="field-error">Enter how often it's taken.</span>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="start_date">Start date</label>
+                    <input class="form-control" type="date" id="start_date" name="start_date" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="end_date">End date</label>
+                    <input class="form-control" type="date" id="end_date" name="end_date" />
+                    <span class="field-error" id="date-order-error">End date should be after the start date.</span>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Schedule</label>
+                    <div class="schedule-group">
+                      <div class="schedule-pill">
+                        <input type="checkbox" id="morning" name="morning" value="1" />
+                        <label for="morning">☀ Morning</label>
+                      </div>
+                      <div class="schedule-pill">
+                        <input type="checkbox" id="afternoon" name="afternoon" value="1" />
+                        <label for="afternoon">◐ Afternoon</label>
+                      </div>
+                      <div class="schedule-pill">
+                        <input type="checkbox" id="night" name="night" value="1" />
+                        <label for="night">☾ Night</label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="reminder_time">Medicine time</label>
+                    <input class="form-control" type="time" id="reminder_time" name="reminder_time" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="food_timing">Before / After food</label>
+                    <select class="form-select" id="food_timing" name="food_timing">
+                      <option value="">No preference</option>
+                      <option value="before">Before food</option>
+                      <option value="after">After food</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="notes">Notes</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Take with food, watch for side effects, etc."></textarea>
+                  </div>
+                </div>
+                <button class="btn btn-primary mt-4" type="submit">Save medicine</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- RIGHT SIDE: Purpose, Today's medicines, All medicines (stacked) -->
+          <div class="split-col">
+            <div class="info-column">
+              <div class="card shadow-sm border-0 rounded-4 p-4">
+                <h4 class="section-title" style="font-size: 1.3rem;">Medicine purpose</h4>
+                <div id="medicine-purpose-card" style="display:block; margin-top: 0.75rem;">
+                  <div class="small-card p-3" style="background: var(--teal-soft); border-radius: 1rem;">
+                    <strong id="medicine-purpose-title">Purpose</strong>
+                    <div id="medicine-purpose-text" class="small text-muted" style="margin-top:6px;">Type a medicine name to see its purpose.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card shadow-sm border-0 rounded-4 p-4">
+                <h4 class="section-title" style="font-size: 1.3rem;">Today's medicines</h4>
+                {% for item in today_medicines %}
+                <div class="med-today-item">
+                  <div>
+                    <div class="med-today-name">{{ item.name }}</div>
+                    <div class="med-today-dose">{{ item.dosage }}</div>
+                    {% if item.morning or item.afternoon or item.night %}
+                    <div class="schedule-badges">
+                      {% if item.morning %}<span class="schedule-badge">☀ AM</span>{% endif %}
+                      {% if item.afternoon %}<span class="schedule-badge">◐ Noon</span>{% endif %}
+                      {% if item.night %}<span class="schedule-badge">☾ PM</span>{% endif %}
+                      {% if item.reminder_time %}<span class="schedule-badge">⏰ {{ item.reminder_time }}</span>{% endif %}
+                    </div>
+                    {% endif %}
+                  </div>
+                  <div>
+                    <form method="post" action="{{ url_for('medicines.complete_medicine', medicine_id=item.id) }}" style="margin:0;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button class="btn btn-outline-primary btn-sm" type="submit">Mark as taken</button>
+                    </form>
+                  </div>
+                </div>
+                {% else %}
+                <p class="empty-state">No active medicines for today.</p>
+                {% endfor %}
+              </div>
+
+              <div class="card shadow-sm border-0 rounded-4 p-4">
+                <h5 class="section-title" style="font-size: 1.1rem;">All medicines</h5>
+                {% if medicines %}
+                <div class="search-box">
+                  <input type="search" id="medicine-search" placeholder="Search medicines" />
+                </div>
+                {% endif %}
+                <div id="medicine-list">
+                  {% for item in medicines %}
+                  <div class="med-list-item" data-search="{{ (item.name ~ ' ' ~ item.dosage) | lower }}">
+                    <div class="med-list-top">
+                      <button type="button" class="btn btn-outline-primary btn-sm medicine-item-toggle" data-medicine-name="{{ item.name }}" data-medicine-purpose="{{ item.notes or 'No extra notes added.' }}" style="padding:0.55rem 0.8rem;">
+                        <div style="text-align:left;">
+                          <div class="med-list-name">{{ item.name }}</div>
+                          <div class="med-list-meta">{{ item.dosage }} · {{ item.frequency }}</div>
+                        </div>
+                      </button>
+                      <div style="display:flex; align-items:center; gap:0.45rem;">
+                        {% if item.end_date %}
+                        <span class="days-left-chip" data-end-date="{{ item.end_date }}">—</span>
+                        {% endif %}
+                        <form method="post" action="{{ url_for('medicines.delete_medicine', medicine_id=item.id) }}" onsubmit="return confirm('Delete this medicine?');" style="margin:0;">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                          <button class="btn btn-outline-primary btn-sm" type="submit" title="Delete medicine">Delete</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                  {% else %}
+                  <p class="empty-state">No medicines recorded yet.</p>
+                  {% endfor %}
+                </div>
+                <p class="empty-state" id="no-results-state" style="display: none;">No medicines match your search.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        // ---- Days-remaining chips based on end_date ----
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        document.querySelectorAll('[data-end-date]').forEach(function (chip) {
+          var raw = chip.getAttribute('data-end-date');
+          var end = new Date(raw);
+          if (isNaN(end.getTime())) { chip.textContent = raw; return; }
+          end.setHours(0, 0, 0, 0);
+          var diffDays = Math.round((end - today) / 86400000);
+          if (diffDays < 0) {
+            chip.textContent = 'Course ended';
+            chip.classList.add('ended');
+          } else if (diffDays === 0) {
+            chip.textContent = 'Ends today';
+            chip.classList.add('ending-soon');
+          } else if (diffDays <= 3) {
+            chip.textContent = diffDays + ' day' + (diffDays === 1 ? '' : 's') + ' left';
+            chip.classList.add('ending-soon');
+          } else {
+            chip.textContent = diffDays + ' days left';
+          }
+        });
+
+        // ---- Search across all medicines ----
+        var searchInput = document.getElementById('medicine-search');
+        var items = document.querySelectorAll('#medicine-list .med-list-item');
+        var noResults = document.getElementById('no-results-state');
+        if (searchInput) {
+          searchInput.addEventListener('input', function () {
+            var query = searchInput.value.trim().toLowerCase();
+            var visibleCount = 0;
+            items.forEach(function (item) {
+              var show = !query || item.getAttribute('data-search').indexOf(query) !== -1;
+              item.style.display = show ? '' : 'none';
+              if (show) visibleCount++;
+            });
+            if (noResults) { noResults.style.display = (visibleCount === 0 && items.length > 0) ? 'block' : 'none'; }
+          });
+        }
+
+        // ---- Form validation, including end date after start date ----
+        var form = document.getElementById('medicine-form');
+        var startDate = document.getElementById('start_date');
+        var endDate = document.getElementById('end_date');
+        var dateOrderError = document.getElementById('date-order-error');
+
+        function validateDates() {
+          if (startDate.value && endDate.value && endDate.value < startDate.value) {
+            endDate.classList.add('is-invalid');
+            dateOrderError.style.display = 'block';
+            return false;
+          }
+          endDate.classList.remove('is-invalid');
+          dateOrderError.style.display = 'none';
+          return true;
+        }
+        startDate.addEventListener('change', validateDates);
+        endDate.addEventListener('change', validateDates);
+
+        form.addEventListener('submit', function (e) {
+          var required = form.querySelectorAll('[required]');
+          var hasError = false;
+          required.forEach(function (field) {
+            if (!field.value.trim()) { field.classList.add('is-invalid'); hasError = true; }
+            else { field.classList.remove('is-invalid'); }
+          });
+          if (!validateDates()) { hasError = true; }
+          if (hasError) { e.preventDefault(); }
+        });
+
+        // ---- Client-side reminders: poll server for today's reminders and show browser notifications ----
+        // Requires Notification permission and works best on HTTPS or localhost.
+        // Request permission and log result
+        function requestNotificationPermission() {
+          if (!('Notification' in window)) { console.warn('Notifications not supported'); return; }
+          if (Notification.permission === 'default') {
+            Notification.requestPermission().then(function (p) { console.log('Notification permission:', p); });
+          } else { console.log('Notification permission:', Notification.permission); }
+        }
+
+        requestNotificationPermission();
+
+        // ---- Medicine name lookup: fetch purpose from server as user types ----
+        var nameInput = document.getElementById('name');
+        var purposeCard = document.getElementById('medicine-purpose-card');
+        var purposeText = document.getElementById('medicine-purpose-text');
+        var lookupTimer = null;
+        document.querySelectorAll('.medicine-item-toggle').forEach(function (button) {
+          button.addEventListener('click', function () {
+            var name = button.getAttribute('data-medicine-name') || '';
+            var note = button.getAttribute('data-medicine-purpose') || '';
+            if (purposeText) {
+              purposeText.textContent = note || 'No extra notes added.';
+            }
+            if (nameInput) {
+              nameInput.value = name;
+            }
+            if (purposeCard) purposeCard.style.display = 'block';
+            if (name) {
+              if (lookupTimer) clearTimeout(lookupTimer);
+              if (purposeText) purposeText.textContent = 'Looking up medicine purpose…';
+              lookupTimer = setTimeout(function () {
+                fetch('/medicines/lookup?name=' + encodeURIComponent(name))
+                  .then(function (r) { return r.json(); })
+                  .then(function (data) {
+                    if (data && data.purpose) {
+                      if (purposeText) purposeText.textContent = data.purpose;
+                    } else {
+                      if (purposeText) purposeText.textContent = note || 'No purpose found for this medicine.';
+                    }
+                  })
+                  .catch(function () {
+                    if (purposeText) purposeText.textContent = note || 'Lookup failed. Please try again.';
+                  });
+              }, 250);
+            }
+          });
+        });
+        function clearPurpose() {
+          if (purposeCard) purposeCard.style.display = 'block';
+          if (purposeText) purposeText.textContent = 'Type a medicine name to see its purpose.';
+        }
+        function showPurpose(text) {
+          if (!text) { clearPurpose(); return; }
+          if (purposeText) purposeText.textContent = text;
+          if (purposeCard) purposeCard.style.display = 'block';
+        }
+        if (nameInput) {
+          nameInput.addEventListener('input', function () {
+            var val = nameInput.value.trim();
+            if (lookupTimer) clearTimeout(lookupTimer);
+            if (!val) { clearPurpose(); return; }
+            if (purposeText) purposeText.textContent = 'Looking up medicine purpose…';
+            if (purposeCard) purposeCard.style.display = 'block';
+            lookupTimer = setTimeout(function () {
+              fetch('/medicines/lookup?name=' + encodeURIComponent(val))
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                  if (data && data.purpose) showPurpose(data.purpose);
+                  else {
+                    if (purposeText) purposeText.textContent = 'No purpose found for this medicine.';
+                  }
+                }).catch(function (err) {
+                  console.warn('Lookup failed', err);
+                  if (purposeText) purposeText.textContent = 'Lookup failed. Please try again.';
+                });
+            }, 450);
+          });
+        }
+
+        // In-page fallback area for reminders
+        var reminderBanner = document.createElement('div');
+        reminderBanner.id = 'reminder-banner';
+        reminderBanner.style.position = 'fixed';
+        reminderBanner.style.right = '20px';
+        reminderBanner.style.bottom = '20px';
+        reminderBanner.style.zIndex = 9999;
+        document.body.appendChild(reminderBanner);
+
+        function showInPageReminder(item) {
+          var el = document.createElement('div');
+          el.style.background = '#fff';
+          el.style.border = '1px solid #ddd';
+          el.style.padding = '10px 14px';
+          el.style.borderRadius = '8px';
+          el.style.marginTop = '8px';
+          el.style.boxShadow = '0 6px 18px rgba(0,0,0,0.06)';
+          el.textContent = "Reminder: " + item.name + ' · ' + item.dosage + ' · ' + item.time + (item.food_timing ? (' · ' + item.food_timing) : '');
+          reminderBanner.appendChild(el);
+          setTimeout(function () { try { reminderBanner.removeChild(el); } catch (e) {} }, 12000);
+        }
+
+        // Keep track of shown notifications to avoid duplicates: key = date:id:slot
+        function shownKey(item) {
+          var d = new Date();
+          var dateKey = d.toISOString().slice(0,10);
+          return 'med-notif:' + dateKey + ':' + item.id + ':' + item.slot;
+        }
+
+        function fetchAndNotify() {
+          console.log('Fetching reminders...');
+          fetch("{{ url_for('medicines.reminders') }}")
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              console.log('Reminders response:', data);
+              if (!data || !data.reminders) return;
+              var now = new Date();
+              var hh = String(now.getHours()).padStart(2,'0');
+              var mm = String(now.getMinutes()).padStart(2,'0');
+              var nowHM = hh + ':' + mm;
+              data.reminders.forEach(function (item) {
+                var key = shownKey(item);
+                if (localStorage.getItem(key)) return; // already shown
+                // allow small tolerance: match exact minute or if within same minute
+                if (item.time === nowHM) {
+                  var title = "It's time to take your medicine";
+                  var body = item.name + ' · ' + item.dosage + ' · ' + item.time;
+                  if (item.food_timing) { body += ' · ' + (item.food_timing === 'before' ? 'Before food' : 'After food'); }
+                  console.log('Triggering reminder for', item);
+                  if (Notification.permission === 'granted') {
+                    try { new Notification(title, { body: body }); } catch (e) { console.warn('Notification failed', e); }
+                  } else {
+                    showInPageReminder(item);
+                  }
+                  localStorage.setItem(key, '1');
+                }
+              });
+            })
+            .catch(function (err) { console.warn('Failed to fetch reminders', err); });
+        }
+
+        // Poll every 15 seconds to reduce chance of missing the minute
+        setInterval(fetchAndNotify, 15000);
+        // Run once on load
+        fetchAndNotify();
+      });
+    </script>
+  </body>
+</html>

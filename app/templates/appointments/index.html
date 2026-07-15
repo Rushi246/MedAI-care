@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Health Companion — Appointments</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* ---- Design tokens ---- */
+        --ink: #16261f;
+        --ink-soft: #4b5d55;
+        --paper: #f1f6f2;
+        --card: #ffffff;
+        --line: #dde6e0;
+
+        --teal-deep: #17342e;
+        --teal-mid: #2f7d69;
+        --teal-soft: #e6f1ec;
+
+        --coral: #e2694b;
+        --coral-soft: #fbe9e3;
+
+        --amber: #c98a1f;
+        --amber-soft: #faf1de;
+
+        --font-display: "Fraunces", serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "IBM Plex Mono", monospace;
+
+        --radius-lg: 1.25rem;
+        --radius-md: 0.85rem;
+        --radius-sm: 0.5rem;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        font-family: var(--font-body);
+        color: var(--ink);
+      }
+
+      /* ---- Layout primitives (kept from base) ---- */
+      .d-flex { display: flex; flex-wrap: nowrap; }
+      .flex-column { display: flex; flex-direction: column; }
+      .flex-grow-1 { flex: 1 1 auto; }
+      .p-2 { padding: 0.5rem; }
+      .p-3 { padding: 1rem; }
+      .p-4 { padding: 1.75rem; }
+      .p-5 { padding: 3rem; }
+      .px-4 { padding-left: 1.75rem; padding-right: 1.75rem; }
+      .py-3 { padding-top: 1rem; padding-bottom: 1rem; }
+      .mb-4 { margin-bottom: 1.5rem; }
+      .mb-3 { margin-bottom: 1rem; }
+      .mb-2 { margin-bottom: 0.75rem; }
+      .mb-0 { margin-bottom: 0; }
+      .mt-3 { margin-top: 1rem; }
+      .mt-4 { margin-top: 1.5rem; }
+      .me-2 { margin-right: 0.5rem; }
+      .me-3 { margin-right: 1rem; }
+      .row { display: flex; flex-wrap: wrap; margin: 0 -0.75rem; }
+      .row.g-3 { gap: 1rem; }
+      .row.g-4 { gap: 1.75rem; }
+      .col-12 { flex: 0 0 100%; max-width: 100%; }
+      .col-md-6 { flex: 0 0 50%; max-width: 50%; }
+      .col-lg-5 { flex: 0 0 41.666667%; max-width: 41.666667%; }
+      .col-lg-7 { flex: 0 0 58.333333%; max-width: 58.333333%; }
+      .justify-content-between { justify-content: space-between; }
+      .align-items-center { align-items: center; }
+
+      /* ---- Sidebar ---- */
+      .sidebar {
+        width: 264px;
+        min-height: 100vh;
+        background: var(--teal-deep);
+        color: #f1f6f2;
+      }
+      .sidebar .brand-mark {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 0.35rem;
+      }
+      .sidebar .brand-mark .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--coral);
+        flex-shrink: 0;
+      }
+      .sidebar h4 {
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: 1.25rem;
+        margin: 0;
+        color: #fff;
+      }
+      .sidebar p { color: #a9c2b9; }
+      .sidebar .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        padding: 0.65rem 0.9rem;
+        border-radius: var(--radius-sm);
+        margin-bottom: 0.25rem;
+        color: #cfe1da;
+        font-size: 0.925rem;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .sidebar .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+      .sidebar .nav-link.active {
+        background: rgba(255,255,255,0.12);
+        color: #fff;
+        font-weight: 600;
+      }
+      .sidebar .nav-link .tick {
+        width: 5px; height: 5px; border-radius: 50%;
+        background: var(--coral);
+        opacity: 0;
+      }
+      .sidebar .nav-link.active .tick { opacity: 1; }
+
+      .main-content { background: var(--paper); }
+
+      /* ---- Top bar ---- */
+      .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+      }
+      .navbar h5 {
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: 1.35rem;
+        margin: 0;
+        color: var(--teal-deep);
+      }
+      .navbar .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--teal-mid);
+        display: block;
+        margin-bottom: 0.2rem;
+      }
+
+      /* ---- Cards & buttons ---- */
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+      .border-0 { border: 0 !important; }
+      .rounded-4 { border-radius: var(--radius-lg); }
+      .shadow-sm { box-shadow: 0 12px 32px rgba(23, 52, 46, 0.06); }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.8rem 1.15rem;
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        border: 1px solid transparent;
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: 0.925rem;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary { background: var(--teal-mid); color: #fff; border-color: var(--teal-mid); }
+      .btn-primary:hover { background: #256656; }
+      .btn-outline-primary { background: transparent; color: var(--teal-mid); border-color: var(--teal-mid); }
+      .btn-outline-primary:hover { background: var(--teal-soft); }
+      .btn-ghost { background: transparent; color: var(--ink-soft); border-color: var(--line); }
+      .btn-ghost:hover { background: #f4f7f5; }
+      .btn-sm { padding: 0.5rem 0.8rem; font-size: 0.8rem; }
+      .btn-icon-only { padding: 0.5rem; }
+
+      .text-muted { color: var(--ink-soft); }
+      .small { font-size: 0.875rem; }
+
+      /* ---- Alerts ---- */
+      .alert { padding: 0.9rem 1.15rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.925rem; }
+      .alert.alert-success { background: var(--teal-soft); color: #1c5344; border: 1px solid #bfe0d2; }
+      .alert.alert-danger { background: var(--coral-soft); color: #9c3d26; border: 1px solid #f2c3b1; }
+      .alert.alert-warning { background: var(--amber-soft); color: #7a5804; border: 1px solid #eed6a0; }
+      .alert.alert-info { background: var(--teal-soft); color: #1b4f91; border: 1px solid #bfe0d2; }
+
+      /* ---- Section heading ---- */
+      .section-title {
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: 1.6rem;
+        color: var(--teal-deep);
+        margin: 0 0 0.35rem 0;
+      }
+      .section-sub {
+        color: var(--ink-soft);
+        font-size: 0.925rem;
+        margin: 0 0 1.5rem 0;
+      }
+
+      /* ---- Form ---- */
+      .form-label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: var(--teal-deep);
+      }
+      .form-control, .form-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: #fbfdfc;
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+      }
+      .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: var(--teal-mid);
+        box-shadow: 0 0 0 4px var(--teal-soft);
+        background: #fff;
+      }
+      .form-control::placeholder { color: #9aa8a2; }
+      .field-error {
+        display: none;
+        color: var(--coral);
+        font-size: 0.78rem;
+        margin-top: 0.3rem;
+        font-family: var(--font-mono);
+      }
+      .form-control.is-invalid { border-color: var(--coral); }
+      .form-control.is-invalid ~ .field-error { display: block; }
+
+      /* ---- Search / filter bar for the timeline ---- */
+      .filter-bar {
+        display: flex;
+        gap: 0.6rem;
+        margin-bottom: 1.25rem;
+      }
+      .filter-bar input[type="search"] {
+        flex: 1 1 auto;
+      }
+      .filter-chip {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        padding: 0.5rem 0.8rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink-soft);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+      }
+      .filter-chip.active {
+        background: var(--teal-deep);
+        color: #fff;
+        border-color: var(--teal-deep);
+      }
+
+      /* ---- Signature element: vertical appointment timeline ---- */
+      .timeline {
+        position: relative;
+        padding-left: 1.75rem;
+      }
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 5px;
+        top: 6px;
+        bottom: 6px;
+        width: 1px;
+        background: var(--line);
+      }
+      .timeline-item {
+        position: relative;
+        padding-bottom: 1.15rem;
+      }
+      .timeline-item:last-child { padding-bottom: 0; }
+      .timeline-item::before {
+        content: "";
+        position: absolute;
+        left: -1.75rem;
+        top: 0.35rem;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--teal-mid);
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px var(--teal-mid);
+      }
+      .timeline-item.status-completed::before { background: #b7c4bd; box-shadow: 0 0 0 1px #b7c4bd; }
+      .timeline-item.status-pending::before { background: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+
+      .appt-card {
+        background: #fbfdfc;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        padding: 0.9rem 1rem;
+      }
+      .appt-card .appt-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+      .appt-card .appt-doctor {
+        font-weight: 600;
+        color: var(--ink);
+        margin: 0 0 0.15rem 0;
+      }
+      .appt-card .appt-meta {
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+        margin: 0;
+      }
+      .appt-card .appt-purpose {
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+        margin-top: 0.4rem;
+        padding-top: 0.4rem;
+        border-top: 1px dashed var(--line);
+      }
+      .countdown-chip {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        padding: 0.28rem 0.55rem;
+        border-radius: 999px;
+        white-space: nowrap;
+        background: var(--teal-soft);
+        color: var(--teal-deep);
+        flex-shrink: 0;
+      }
+      .countdown-chip.soon { background: var(--coral-soft); color: #9c3d26; }
+      .status-pill {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-family: var(--font-mono);
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        margin-top: 0.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .status-confirmed .status-pill { background: var(--teal-soft); color: var(--teal-deep); }
+      .status-pending .status-pill { background: var(--amber-soft); color: #7a5804; }
+      .status-completed .status-pill { background: #eef1ef; color: #6b7871; }
+
+      .appt-actions {
+        display: flex;
+        gap: 0.4rem;
+        margin-top: 0.65rem;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: var(--ink-soft);
+      }
+      .empty-state .glyph {
+        font-family: var(--font-display);
+        font-size: 2rem;
+        color: var(--teal-mid);
+        margin-bottom: 0.5rem;
+      }
+
+      @media (max-width: 992px) {
+        .d-flex { flex-wrap: wrap; }
+        .sidebar { width: 100%; min-height: auto; }
+        .col-lg-7, .col-lg-5, .col-md-6, .col-12 { max-width: 100%; flex: 0 0 100%; }
+      }
+
+      /* Reduced motion */
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--teal-mid);
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="d-flex">
+      <aside class="sidebar p-3">
+        <div class="brand-mark">
+          <span class="dot"></span>
+          <h4>AI Health Companion</h4>
+        </div>
+        <p class="text-muted small mb-4">Patient wellness and medical support</p>
+        <ul class="nav flex-column" style="list-style: none; margin: 0; padding: 0;">
+          {% if current_user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard.index') }}"><span class="tick"></span>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('reports.list_reports') }}"><span class="tick"></span>Reports</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('chatbot.chat') }}"><span class="tick"></span>AI Chat</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('diet.index') }}"><span class="tick"></span>Diet</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('exercise.index') }}"><span class="tick"></span>Exercise</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('medicines.index') }}"><span class="tick"></span>Medicines</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{{ url_for('appointments.index') }}"><span class="tick"></span>Appointments</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('pdf_generator.index') }}"><span class="tick"></span>PDF Summary</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('profile.index') }}"><span class="tick"></span>Profile</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Register</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+          {% endif %}
+        </ul>
+      </aside>
+
+      <main class="main-content p-4 flex-grow-1">
+        <nav class="navbar px-4 py-3 mb-4">
+          <div>
+            <span class="eyebrow">Care coordination</span>
+            <h5>Appointment planner</h5>
+          </div>
+          <div>
+            {% if current_user.is_authenticated %}
+            <span class="me-3 small text-muted">Hello, {{ current_user.full_name }}</span>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login') }}">Sign in</a>
+            {% endif %}
+          </div>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+              <h2 class="section-title">Add an appointment</h2>
+              <p class="section-sub">Details you enter here show up on the timeline and can be exported to your PDF summary.</p>
+
+              <form method="post" id="appointment-form" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="doctor_name">Doctor name</label>
+                    <input class="form-control" id="doctor_name" name="doctor_name" placeholder="Dr. Aisha Rao" required />
+                    <span class="field-error">Enter the doctor's name.</span>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="hospital">Hospital / clinic</label>
+                    <input class="form-control" id="hospital" name="hospital" placeholder="Sunrise Clinic" required />
+                    <span class="field-error">Enter the hospital or clinic.</span>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="appointment_date">Date</label>
+                    <input class="form-control" type="date" id="appointment_date" name="appointment_date" required />
+                    <span class="field-error">Choose a date.</span>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="appointment_time">Time</label>
+                    <input class="form-control" type="time" id="appointment_time" name="appointment_time" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="status">Status</label>
+                    <select class="form-select" id="status" name="status">
+                      <option value="confirmed" selected>Confirmed</option>
+                      <option value="pending">Pending</option>
+                      <option value="completed">Completed</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="purpose">Purpose</label>
+                    <input class="form-control" id="purpose" name="purpose" placeholder="Follow-up, lab review, ..." />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="notes">Notes</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Anything to remember before this visit"></textarea>
+                  </div>
+                </div>
+                <button class="btn btn-primary mt-4" type="submit">Save appointment</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+              <h4 class="section-title" style="font-size: 1.35rem;">Upcoming</h4>
+              <p class="section-sub">{{ appointments|length if appointments else 0 }} on record</p>
+
+              <div class="filter-bar">
+                <input type="search" id="appt-search" class="form-control" placeholder="Search by doctor or clinic" />
+              </div>
+              <div class="filter-bar" role="group" aria-label="Filter by status">
+                <button type="button" class="filter-chip active" data-filter="all">All</button>
+                <button type="button" class="filter-chip" data-filter="confirmed">Confirmed</button>
+                <button type="button" class="filter-chip" data-filter="pending">Pending</button>
+                <button type="button" class="filter-chip" data-filter="completed">Completed</button>
+              </div>
+
+              <div class="timeline" id="appt-timeline">
+                {% for item in appointments %}
+                <div class="timeline-item status-{{ item.status | default('confirmed') }}"
+                     data-doctor="{{ item.doctor_name | lower }}"
+                     data-hospital="{{ item.hospital | lower }}"
+                     data-status="{{ item.status | default('confirmed') }}"
+                     data-date="{{ item.appointment_date }}">
+                  <div class="appt-card status-{{ item.status | default('confirmed') }}">
+                    <div class="appt-top">
+                      <div>
+                        <p class="appt-doctor">{{ item.doctor_name }}</p>
+                        <p class="appt-meta">{{ item.hospital }}</p>
+                        <p class="appt-meta" style="font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; margin-top: 0.25rem;">
+                          {{ item.appointment_date }}{% if item.appointment_time %} · {{ item.appointment_time }}{% endif %}
+                        </p>
+                        <span class="status-pill">{{ item.status | default('confirmed') }}</span>
+                      </div>
+                      <span class="countdown-chip" data-countdown-for="{{ item.appointment_date }}">—</span>
+                    </div>
+                    {% if item.purpose %}
+                    <p class="appt-purpose">{{ item.purpose }}</p>
+                    {% endif %}
+                    <div class="appt-actions">
+                      <a class="btn btn-ghost btn-sm" href="{{ url_for('appointments.edit', id=item.id) }}">Edit</a>
+                      <a class="btn btn-ghost btn-sm" href="{{ url_for('appointments.cancel', id=item.id) }}">Cancel</a>
+                    </div>
+                  </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                  <div class="glyph">＋</div>
+                  <p class="mb-0">No appointments yet. Add your first one on the left — it'll show up here on the timeline.</p>
+                </div>
+                {% endfor %}
+              </div>
+              <p class="empty-state" id="no-results-state" style="display: none;">No appointments match your search.</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        // ---- Days-until countdown chips ----
+        var chips = document.querySelectorAll('[data-countdown-for]');
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        chips.forEach(function (chip) {
+          var raw = chip.getAttribute('data-countdown-for');
+          if (!raw) return;
+          var target = new Date(raw);
+          if (isNaN(target.getTime())) { chip.textContent = raw; return; }
+          target.setHours(0, 0, 0, 0);
+          var diffDays = Math.round((target - today) / 86400000);
+          var label;
+          if (diffDays === 0) { label = 'today'; }
+          else if (diffDays === 1) { label = 'tomorrow'; }
+          else if (diffDays > 1) { label = 'in ' + diffDays + ' days'; }
+          else if (diffDays === -1) { label = '1 day ago'; }
+          else { label = Math.abs(diffDays) + ' days ago'; }
+          chip.textContent = label;
+          if (diffDays >= 0 && diffDays <= 2) { chip.classList.add('soon'); }
+        });
+
+        // ---- Search + status filter for the timeline ----
+        var searchInput = document.getElementById('appt-search');
+        var filterChips = document.querySelectorAll('.filter-chip');
+        var items = document.querySelectorAll('#appt-timeline .timeline-item');
+        var noResults = document.getElementById('no-results-state');
+        var activeStatus = 'all';
+
+        function applyFilters() {
+          var query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+          var visibleCount = 0;
+
+          items.forEach(function (item) {
+            var matchesQuery = !query ||
+              item.getAttribute('data-doctor').indexOf(query) !== -1 ||
+              item.getAttribute('data-hospital').indexOf(query) !== -1;
+            var matchesStatus = activeStatus === 'all' || item.getAttribute('data-status') === activeStatus;
+            var show = matchesQuery && matchesStatus;
+            item.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+          });
+
+          if (noResults) {
+            noResults.style.display = (visibleCount === 0 && items.length > 0) ? 'block' : 'none';
+          }
+        }
+
+        if (searchInput) { searchInput.addEventListener('input', applyFilters); }
+        filterChips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            filterChips.forEach(function (c) { c.classList.remove('active'); });
+            chip.classList.add('active');
+            activeStatus = chip.getAttribute('data-filter');
+            applyFilters();
+          });
+        });
+
+        // ---- Lightweight client-side validation (backend should still validate) ----
+        var form = document.getElementById('appointment-form');
+        if (form) {
+          form.addEventListener('submit', function (e) {
+            var required = form.querySelectorAll('[required]');
+            var hasError = false;
+            required.forEach(function (field) {
+              if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                hasError = true;
+              } else {
+                field.classList.remove('is-invalid');
+              }
+            });
+            if (hasError) { e.preventDefault(); }
+          });
+          form.querySelectorAll('[required]').forEach(function (field) {
+            field.addEventListener('input', function () {
+              if (field.value.trim()) { field.classList.remove('is-invalid'); }
+            });
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

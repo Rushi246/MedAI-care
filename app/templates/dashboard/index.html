@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Health Companion — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #16261f;
+        --ink-soft: #4b5d55;
+        --paper: #f1f6f2;
+        --card: #ffffff;
+        --line: #dde6e0;
+
+        --teal-deep: #17342e;
+        --teal-mid: #2f7d69;
+        --teal-soft: #e6f1ec;
+
+        --coral: #e2694b;
+        --coral-soft: #fbe9e3;
+
+        --amber: #c98a1f;
+        --amber-soft: #faf1de;
+
+        --font-display: "Fraunces", serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "IBM Plex Mono", monospace;
+
+        --radius-lg: 1.25rem;
+        --radius-md: 0.85rem;
+        --radius-sm: 0.5rem;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        font-family: var(--font-body);
+        color: var(--ink);
+        overflow-x: hidden;
+      }
+
+      .d-flex { display: flex; flex-wrap: nowrap; width: 100%; min-height: 100vh; }
+      .flex-column { display: flex; flex-direction: column; }
+      .flex-grow-1 { flex: 1 1 auto; }
+      .p-2 { padding: 0.5rem; }
+      .p-3 { padding: 1rem; }
+      .p-4 { padding: 1.75rem; }
+      .px-4 { padding-left: 1.75rem; padding-right: 1.75rem; }
+      .py-3 { padding-top: 1rem; padding-bottom: 1rem; }
+      .mb-4 { margin-bottom: 1.5rem; }
+      .mb-3 { margin-bottom: 1rem; }
+      .mb-2 { margin-bottom: 0.75rem; }
+      .mb-0 { margin-bottom: 0; }
+      .mt-3 { margin-top: 1rem; }
+      .me-2 { margin-right: 0.5rem; }
+      .me-3 { margin-right: 1rem; }
+      .row { display: flex; flex-wrap: wrap; margin: 0 -0.75rem; width: 100%; }
+      .row.g-3 { gap: 1rem 0; }
+      .row.g-4 { gap: 1.85rem; }
+      .justify-content-between { justify-content: space-between; }
+      .align-items-center { align-items: center; }
+      .col-12 { flex: 0 0 100%; max-width: 100%; padding: 0 0.75rem; }
+      .col-md-6 { flex: 0 0 50%; max-width: 50%; padding: 0 0.75rem; }
+      .col-lg-4 { flex: 0 0 33.333333%; max-width: 33.333333%; padding: 0 0.75rem; }
+      .col-lg-8 { flex: 0 0 66.666667%; max-width: 66.666667%; padding: 0 0.75rem; }
+      .w-100 { width: 100%; }
+
+      /* ---- Sidebar ---- */
+      .sidebar {
+        width: 240px;
+        flex: 0 0 240px;
+        max-width: 240px;
+        min-height: 100vh;
+        background: var(--teal-deep);
+        color: #f1f6f2;
+      }
+      .sidebar .brand-mark { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.95rem; padding-bottom: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.12); }
+      .sidebar .brand-mark .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); flex-shrink: 0; }
+      .sidebar h4 { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; margin: 0; color: #fff; }
+      .sidebar p { color: #a9c2b9; margin: 0; }
+      .sidebar .nav { display: flex; flex-direction: column; gap: 0.3rem; }
+      .sidebar .nav-link {
+        display: flex; align-items: center; gap: 0.6rem; text-decoration: none;
+        padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); color: #cfe1da; font-size: 0.925rem; transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      }
+      .sidebar .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; transform: translateX(2px); }
+      .sidebar .nav-link.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
+
+      .main-content {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto;
+        background: linear-gradient(180deg, #f7faf8 0%, var(--paper) 100%);
+        padding: 2rem 2.2rem;
+      }
+
+      .navbar {
+        display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        background: rgba(255,255,255,0.92); border: 1px solid var(--line); border-radius: var(--radius-lg);
+        box-shadow: 0 10px 24px rgba(23, 52, 46, 0.05);
+        backdrop-filter: blur(8px);
+        padding: 1.15rem 1.3rem;
+      }
+      .navbar h5 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 0; color: var(--teal-deep); }
+      .navbar .eyebrow {
+        font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--teal-mid); display: block; margin-bottom: 0.2rem;
+      }
+      .navbar .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
+
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); width: 100%; }
+      .border-0 { border: 0 !important; }
+      .rounded-3 { border-radius: var(--radius-md); }
+      .rounded-4 { border-radius: var(--radius-lg); }
+      .shadow-sm { box-shadow: 0 12px 32px rgba(23, 52, 46, 0.06); }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        padding: 0.8rem 1.15rem; border-radius: var(--radius-md); text-decoration: none;
+        border: 1px solid transparent; font-family: var(--font-body); font-weight: 600;
+        font-size: 0.9rem; cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary { background: var(--teal-mid); color: #fff; border-color: var(--teal-mid); }
+      .btn-primary:hover { background: #256656; }
+      .btn-outline-primary { background: transparent; color: var(--teal-mid); border-color: var(--teal-mid); }
+      .btn-outline-primary:hover { background: var(--teal-soft); }
+      .btn-sm { padding: 0.5rem 0.8rem; font-size: 0.8rem; width: auto; }
+
+      .text-muted { color: var(--ink-soft); }
+      .small { font-size: 0.875rem; }
+
+      .alert { padding: 0.9rem 1.15rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.925rem; }
+      .alert.alert-success { background: var(--teal-soft); color: #1c5344; border: 1px solid #bfe0d2; }
+      .alert.alert-danger { background: var(--coral-soft); color: #9c3d26; border: 1px solid #f2c3b1; }
+      .alert.alert-warning { background: var(--amber-soft); color: #7a5804; border: 1px solid #eed6a0; }
+      .alert.alert-info { background: var(--teal-soft); color: #1b4f91; border: 1px solid #bfe0d2; }
+
+      .section-title { font-family: var(--font-display); font-weight: 500; font-size: 1.7rem; color: var(--teal-deep); margin: 0 0 0.35rem 0; }
+      .section-sub { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 1.25rem 0; }
+      .card-title { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; color: var(--teal-deep); margin: 0 0 1rem 0; }
+
+      /* ---- Hero ---- */
+      .hero-card {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, var(--teal-deep), #1f4c42);
+        color: #eaf3ee;
+      }
+      .hero-card::after {
+        content: "";
+        position: absolute;
+        width: 180px; height: 180px; right: -40px; bottom: -55px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.08);
+        pointer-events: none;
+      }
+      .hero-card .hero-head {
+        display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.95rem;
+      }
+      .hero-card .hero-badge {
+        display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.72rem; border-radius: 999px;
+        background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16); color: #eaf3ee; font-size: 0.78rem;
+        font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em;
+      }
+      .hero-card .section-title { color: #fff; margin-bottom: 0.25rem; }
+      .hero-card .section-sub { color: #b9d3c8; max-width: 720px; margin-bottom: 0; }
+
+      /* ---- Snapshot chips ---- */
+      .snapshot-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
+      .snapshot-chip {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 999px;
+        padding: 0.5rem 0.9rem;
+        display: flex;
+        align-items: baseline;
+        gap: 0.4rem;
+        font-size: 0.82rem;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+      }
+      .snapshot-chip .label { color: #b9d3c8; }
+      .snapshot-chip .value { font-family: var(--font-mono); color: #fff; font-weight: 500; }
+
+      /* ---- Metric cards ---- */
+      .metric-card {
+        min-height: 132px;
+        background: #fbfdfc;
+        border: 1px solid var(--line);
+        display: flex; flex-direction: column; gap: 0.45rem;
+        justify-content: flex-start;
+        transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .metric-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--teal-mid);
+        box-shadow: 0 10px 24px rgba(23, 52, 46, 0.05);
+      }
+      .metric-card h6 {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--teal-mid);
+        margin: 0 0 0.2rem 0;
+      }
+      .metric-card .metric-value {
+        font-size: 0.96rem; color: var(--ink); font-weight: 600; line-height: 1.55;
+      }
+      .metric-card .metric-caption {
+        font-size: 0.82rem; color: var(--ink-soft); line-height: 1.45;
+      }
+      .metric-card.summary-card {
+        background: linear-gradient(135deg, #fcfdfc 0%, #f3f8f5 100%);
+      }
+      .metric-card .summary-card-box {
+        margin-top: 0.25rem;
+        padding: 0.8rem 0.9rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,0.9);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+      }
+
+      /* ---- Chart card ---- */
+      .chart-legend { display: flex; gap: 1.25rem; margin-bottom: 1rem; }
+      .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--ink-soft); }
+      .legend-swatch { width: 10px; height: 10px; border-radius: 50%; }
+      .chart-wrap { position: relative; }
+      .chart-tooltip {
+        position: absolute;
+        pointer-events: none;
+        background: var(--teal-deep);
+        color: #eaf3ee;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        padding: 0.45rem 0.65rem;
+        border-radius: 0.5rem;
+        transform: translate(-50%, -120%);
+        opacity: 0;
+        transition: opacity 0.1s ease;
+        white-space: nowrap;
+        z-index: 2;
+      }
+      .chart-tooltip.visible { opacity: 1; }
+
+      /* ---- Quick actions grid (signature element) ---- */
+      .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+      .action-tile {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        min-height: 108px;
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--line);
+        background: #fbfdfc;
+        text-decoration: none;
+        color: var(--ink);
+        transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+      }
+      .action-tile:hover { border-color: var(--teal-mid); background: var(--teal-soft); transform: translateY(-1px); box-shadow: 0 10px 20px rgba(23, 52, 46, 0.05); }
+      .action-tile .glyph {
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--teal-soft); color: var(--teal-deep);
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--font-mono); font-size: 0.85rem;
+      }
+      .action-tile.primary { grid-column: 1 / -1; background: linear-gradient(135deg, var(--teal-mid), #215847); border-color: transparent; color: #fff; }
+      .action-tile.primary .glyph { background: rgba(255,255,255,0.18); color: #fff; }
+      .action-tile.primary:hover { background: linear-gradient(135deg, #256656, #1c493e); }
+      .action-tile .label { font-weight: 600; font-size: 0.9rem; }
+
+      /* ---- Medicine list ---- */
+      .med-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        background: linear-gradient(90deg, #fcfdfc 0%, #f4f8f5 100%);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        padding: 0.78rem 0.92rem;
+        margin-bottom: 0.6rem;
+      }
+      .med-item:last-child { margin-bottom: 0; }
+      .med-name { font-weight: 600; font-size: 0.88rem; color: var(--teal-deep); }
+      .med-dose { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-soft); background: rgba(47,125,105,0.08); padding: 0.2rem 0.45rem; border-radius: 999px; }
+      .empty-state { text-align: center; color: var(--ink-soft); padding: 1.5rem 1rem; font-size: 0.88rem; }
+
+      @media (max-width: 992px) {
+        .d-flex { flex-wrap: wrap; }
+        .sidebar { width: 100%; min-height: auto; }
+        .col-lg-8, .col-lg-4, .col-md-6, .col-12 { max-width: 100%; flex: 0 0 100%; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+
+      :focus-visible { outline: 2px solid var(--teal-mid); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <div class="d-flex">
+      <aside class="sidebar p-3">
+        <div class="brand-mark">
+          <span class="dot"></span>
+          <h4>AI Health Companion</h4>
+        </div>
+        <p class="text-muted small mb-4">Patient wellness and report management</p>
+        <ul class="nav flex-column" style="list-style: none; margin: 0; padding: 0;">
+          {% if current_user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link active" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('reports.list_reports') }}">Reports</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('chatbot.chat') }}">AI Chat</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('diet.index') }}">Diet</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('exercise.index') }}">Exercise</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('medicines.index') }}">Medicines</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('appointments.index') }}">Appointments</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('pdf_generator.index') }}">PDF Summary</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('profile.index') }}">Profile</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Register</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+          {% endif %}
+        </ul>
+      </aside>
+
+      <main class="main-content p-4 flex-grow-1">
+        <nav class="navbar px-4 py-3 mb-4">
+          <div>
+            <span class="eyebrow">Overview</span>
+            <h5>Dashboard</h5>
+          </div>
+          <div>
+            {% if current_user.is_authenticated %}
+            <span class="me-3 small text-muted">Hello, {{ current_user.full_name }}</span>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login') }}">Sign In</a>
+            {% endif %}
+          </div>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4 p-4 mb-4 hero-card">
+              <div class="hero-head">
+                <div>
+                  <span class="eyebrow" id="greeting-eyebrow" style="color:#b9d3c8;">Welcome back</span>
+                  <h2 class="section-title" id="greeting-title">Hello{% if current_user.is_authenticated %}, {{ current_user.full_name.split(' ')[0] }}{% endif %}</h2>
+                </div>
+                <div class="hero-badge">Live overview</div>
+              </div>
+              <p class="section-sub">Your personalized health companion is ready to help you review reports, wellness plans, medicines, and appointments.</p>
+
+              <div class="snapshot-row">
+                <div class="snapshot-chip">
+                  <span class="label">Hemoglobin</span>
+                  <span class="value">{{ (metric_data.get('Hemoglobin') or [13.5])[-1] }} g/dL</span>
+                </div>
+                <div class="snapshot-chip">
+                  <span class="label">Blood sugar</span>
+                  <span class="value">{{ (metric_data.get('Blood Sugar') or [95.0])[-1] }} mg/dL</span>
+                </div>
+                <div class="snapshot-chip">
+                  <span class="label">Reports on file</span>
+                  <span class="value">{{ latest_reports|length if latest_reports else 0 }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div class="metric-card p-3 rounded-3 summary-card">
+                  <h6>Latest report</h6>
+                  <div class="metric-value">{{ latest_reports[0].report_type if latest_reports else 'No report uploaded yet' }}</div>
+                  <div class="metric-caption">Most recent uploaded analysis</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="metric-card p-3 rounded-3 summary-card">
+                  <h6>Recent AI summary</h6>
+                  <div class="summary-card-box">
+                    <div style="white-space: pre-line; font-size: 0.9rem; line-height: 1.55; color: var(--ink);">{{ latest_summary if latest_summary else 'Summary pending' }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+              <div class="hero-head" style="margin-bottom: 0.9rem;">
+                <h4 class="card-title" style="margin: 0;">Health trends</h4>
+                <div class="hero-badge" style="font-size: 0.7rem; padding: 0.35rem 0.6rem;">Weekly view</div>
+              </div>
+              <div class="chart-legend">
+                <div class="legend-item"><span class="legend-swatch" style="background:#2f7d69;"></span>Hemoglobin</div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#e2694b;"></span>Blood sugar</div>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="healthChart" height="140"></canvas>
+                <div class="chart-tooltip" id="chart-tooltip"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card shadow-sm border-0 rounded-4 p-4 mb-4">
+              <div class="hero-head" style="margin-bottom: 0.9rem;">
+                <h5 class="card-title" style="font-size: 1.1rem; margin: 0;">Quick actions</h5>
+                <div class="hero-badge" style="font-size: 0.7rem; padding: 0.35rem 0.6rem;">Fast access</div>
+              </div>
+              <div class="action-grid">
+                <a class="action-tile primary" href="{{ url_for('reports.upload') }}">
+                  <span class="glyph">＋</span>
+                  <span class="label">Upload report</span>
+                </a>
+                <a class="action-tile" href="{{ url_for('chatbot.chat') }}">
+                  <span class="glyph">AI</span>
+                  <span class="label">Ask AI</span>
+                </a>
+                <a class="action-tile" href="{{ url_for('medicines.index') }}">
+                  <span class="glyph">℞</span>
+                  <span class="label">Add medicine</span>
+                </a>
+                <a class="action-tile" href="{{ url_for('appointments.index') }}">
+                  <span class="glyph">▤</span>
+                  <span class="label">Add appointment</span>
+                </a>
+                <a class="action-tile" href="{{ url_for('reports.list_reports') }}">
+                  <span class="glyph">↻</span>
+                  <span class="label">Health history</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+              <div class="hero-head" style="margin-bottom: 0.75rem;">
+                <h5 class="card-title" style="font-size: 1.1rem; margin: 0;">Upcoming medicines</h5>
+                <div class="hero-badge" style="font-size: 0.7rem; padding: 0.35rem 0.6rem;">Today</div>
+              </div>
+              {% for medicine in medicines[:3] %}
+              <div class="med-item">
+                <span class="med-name">{{ medicine.name }}</span>
+                <span class="med-dose">{{ medicine.dosage }}</span>
+              </div>
+              {% else %}
+              <p class="empty-state">No medicines added yet.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    {% set hemoglobin = metric_data.get('Hemoglobin') or [13.5] %}
+    {% set blood_sugar = metric_data.get('Blood Sugar') or [95.0] %}
+    <script id="metric-data" type="application/json">
+      {{ {
+          "datasets": [
+            {"label": "Hemoglobin", "unit": "g/dL", "data": hemoglobin, "color": "#2f7d69"},
+            {"label": "Blood sugar", "unit": "mg/dL", "data": blood_sugar, "color": "#e2694b"}
+          ]
+        } | tojson }}
+    </script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        // ---- Time-of-day greeting ----
+        var hour = new Date().getHours();
+        var greetingWord = hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
+        var eyebrow = document.getElementById('greeting-eyebrow');
+        if (eyebrow) { eyebrow.textContent = greetingWord; }
+
+        // ---- Health trends chart: gradient fill + hover tooltip ----
+        var labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'];
+        var datasets = JSON.parse(document.getElementById('metric-data').textContent).datasets;
+
+        var canvas = document.getElementById('healthChart');
+        var tooltip = document.getElementById('chart-tooltip');
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        var padding = 40;
+        var points = []; // { x, y, value, label, color }
+
+        function hexToRgba(hex, alpha) {
+          var r = parseInt(hex.slice(1, 3), 16);
+          var g = parseInt(hex.slice(3, 5), 16);
+          var b = parseInt(hex.slice(5, 7), 16);
+          return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+        }
+
+        function draw() {
+          var width = canvas.clientWidth;
+          var height = canvas.clientHeight;
+          canvas.width = width * devicePixelRatio;
+          canvas.height = height * devicePixelRatio;
+          canvas.style.width = width + 'px';
+          canvas.style.height = height + 'px';
+          ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+          ctx.clearRect(0, 0, width, height);
+
+          var maxValue = Math.max.apply(null, datasets.flatMap(function (d) { return d.data; })) * 1.15;
+          var minValue = Math.min.apply(null, datasets.flatMap(function (d) { return d.data; })) * 0.9;
+          var stepX = (width - padding * 2) / (labels.length - 1 || 1);
+          points = [];
+
+          // Gridlines
+          ctx.strokeStyle = '#dde6e0';
+          ctx.lineWidth = 1;
+          for (var i = 0; i <= 4; i += 1) {
+            var y = padding + ((height - padding * 2) / 4) * i;
+            ctx.beginPath();
+            ctx.moveTo(padding, y);
+            ctx.lineTo(width - padding, y);
+            ctx.stroke();
+          }
+
+          // X labels
+          ctx.font = '11px "IBM Plex Mono", monospace';
+          ctx.fillStyle = '#4b5d55';
+          labels.forEach(function (label, index) {
+            var x = padding + stepX * index;
+            ctx.fillText(label, x - 18, height - 10);
+          });
+
+          datasets.forEach(function (dataset) {
+            var coords = dataset.data.map(function (value, index) {
+              var x = padding + stepX * index;
+              var y = height - padding - ((value - minValue) / (maxValue - minValue)) * (height - padding * 2 - 10) - 5;
+              points.push({ x: x, y: y, value: value, label: dataset.label, unit: dataset.unit, color: dataset.color, weekLabel: labels[index] });
+              return { x: x, y: y };
+            });
+
+            // Gradient area fill
+            var gradient = ctx.createLinearGradient(0, padding, 0, height - padding);
+            gradient.addColorStop(0, hexToRgba(dataset.color, 0.18));
+            gradient.addColorStop(1, hexToRgba(dataset.color, 0));
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, height - padding);
+            coords.forEach(function (p) { ctx.lineTo(p.x, p.y); });
+            ctx.lineTo(coords[coords.length - 1].x, height - padding);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            // Line
+            ctx.strokeStyle = dataset.color;
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            coords.forEach(function (p, index) { index === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); });
+            ctx.stroke();
+
+            // Dots
+            coords.forEach(function (p) {
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+              ctx.fillStyle = '#fff';
+              ctx.fill();
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = dataset.color;
+              ctx.stroke();
+            });
+          });
+        }
+
+        draw();
+        window.addEventListener('resize', draw);
+
+        // ---- Hover tooltip: find nearest point ----
+        canvas.addEventListener('mousemove', function (e) {
+          var rect = canvas.getBoundingClientRect();
+          var mouseX = e.clientX - rect.left;
+          var mouseY = e.clientY - rect.top;
+          var nearest = null;
+          var nearestDist = Infinity;
+          points.forEach(function (p) {
+            var dist = Math.hypot(p.x - mouseX, p.y - mouseY);
+            if (dist < nearestDist) { nearestDist = dist; nearest = p; }
+          });
+          if (nearest && nearestDist < 30) {
+            tooltip.textContent = nearest.weekLabel + ' · ' + nearest.label + ': ' + nearest.value + ' ' + nearest.unit;
+            tooltip.style.left = nearest.x + 'px';
+            tooltip.style.top = nearest.y + 'px';
+            tooltip.classList.add('visible');
+          } else {
+            tooltip.classList.remove('visible');
+          }
+        });
+        canvas.addEventListener('mouseleave', function () { tooltip.classList.remove('visible'); });
+      });
+    </script>
+  </body>
+</html>

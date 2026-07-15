@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Health Companion — Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #16261f;
+        --ink-soft: #4b5d55;
+        --paper: #f1f6f2;
+        --card: #ffffff;
+        --line: #dde6e0;
+
+        --teal-deep: #17342e;
+        --teal-mid: #2f7d69;
+        --teal-soft: #e6f1ec;
+
+        --coral: #e2694b;
+        --coral-soft: #fbe9e3;
+
+        --amber: #c98a1f;
+        --amber-soft: #faf1de;
+
+        --font-display: "Fraunces", serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "IBM Plex Mono", monospace;
+
+        --radius-lg: 1.25rem;
+        --radius-md: 0.85rem;
+        --radius-sm: 0.5rem;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        font-family: var(--font-body);
+        color: var(--ink);
+      }
+
+      .d-flex { display: flex; flex-wrap: nowrap; }
+      .flex-column { display: flex; flex-direction: column; }
+      .flex-grow-1 { flex: 1 1 auto; }
+      .p-2 { padding: 0.5rem; }
+      .p-3 { padding: 1rem; }
+      .p-4 { padding: 1.75rem; }
+      .px-4 { padding-left: 1.75rem; padding-right: 1.75rem; }
+      .py-3 { padding-top: 1rem; padding-bottom: 1rem; }
+      .mb-4 { margin-bottom: 1.5rem; }
+      .mb-3 { margin-bottom: 1rem; }
+      .mb-2 { margin-bottom: 0.75rem; }
+      .mb-0 { margin-bottom: 0; }
+      .mt-3 { margin-top: 1rem; }
+      .me-2 { margin-right: 0.5rem; }
+      .me-3 { margin-right: 1rem; }
+      .row { display: flex; flex-wrap: wrap; margin: 0 -0.75rem; }
+      .row.g-3 { gap: 1rem 0; }
+      .row.g-4 { gap: 1.75rem; }
+      .justify-content-between { justify-content: space-between; }
+      .align-items-center { align-items: center; }
+      .col-12 { flex: 0 0 100%; max-width: 100%; padding: 0 0.75rem; }
+      .col-md-6 { flex: 0 0 50%; max-width: 50%; padding: 0 0.75rem; }
+      .col-lg-8 { flex: 0 0 66.666667%; max-width: 66.666667%; padding: 0 0.75rem; }
+      .col-lg-4 { flex: 0 0 33.333333%; max-width: 33.333333%; padding: 0 0.75rem; }
+
+      /* ---- Sidebar ---- */
+      .sidebar {
+        width: 264px;
+        min-height: 100vh;
+        background: var(--teal-deep);
+        color: #f1f6f2;
+      }
+      .sidebar .brand-mark { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+      .sidebar .brand-mark .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); flex-shrink: 0; }
+      .sidebar h4 { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; margin: 0; color: #fff; }
+      .sidebar p { color: #a9c2b9; }
+      .sidebar .nav-link {
+        display: flex; align-items: center; gap: 0.6rem; text-decoration: none;
+        padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); margin-bottom: 0.25rem;
+        color: #cfe1da; font-size: 0.925rem; transition: background 0.15s ease, color 0.15s ease;
+      }
+      .sidebar .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+      .sidebar .nav-link.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
+
+      .main-content { background: var(--paper); }
+
+      .navbar {
+        display: flex; justify-content: space-between; align-items: center;
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      }
+      .navbar h5 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 0; color: var(--teal-deep); }
+      .navbar .eyebrow {
+        font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--teal-mid); display: block; margin-bottom: 0.2rem;
+      }
+
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+      .border-0 { border: 0 !important; }
+      .rounded-4 { border-radius: var(--radius-lg); }
+      .shadow-sm { box-shadow: 0 12px 32px rgba(23, 52, 46, 0.06); }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+        padding: 0.8rem 1.15rem; border-radius: var(--radius-md); text-decoration: none;
+        border: 1px solid transparent; font-family: var(--font-body); font-weight: 600;
+        font-size: 0.925rem; cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      .btn-primary { background: var(--teal-mid); color: #fff; border-color: var(--teal-mid); }
+      .btn-primary:hover { background: #256656; }
+      .btn-outline-primary { background: transparent; color: var(--teal-mid); border-color: var(--teal-mid); }
+      .btn-outline-primary:hover { background: var(--teal-soft); }
+      .btn-sm { padding: 0.5rem 0.8rem; font-size: 0.8rem; }
+
+      .text-muted { color: var(--ink-soft); }
+      .small { font-size: 0.875rem; }
+
+      .alert { padding: 0.9rem 1.15rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.925rem; }
+      .alert.alert-success { background: var(--teal-soft); color: #1c5344; border: 1px solid #bfe0d2; }
+      .alert.alert-danger { background: var(--coral-soft); color: #9c3d26; border: 1px solid #f2c3b1; }
+      .alert.alert-warning { background: var(--amber-soft); color: #7a5804; border: 1px solid #eed6a0; }
+      .alert.alert-info { background: var(--teal-soft); color: #1b4f91; border: 1px solid #bfe0d2; }
+
+      .section-title { font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; color: var(--teal-deep); margin: 0 0 0.35rem 0; }
+      .section-sub { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 1.5rem 0; }
+
+      .form-label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.85rem; color: var(--teal-deep); }
+      .form-control, .form-select {
+        width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm);
+        background: #fbfdfc; color: var(--ink); font-family: var(--font-body); font-size: 0.95rem;
+      }
+      .form-control:focus, .form-select:focus {
+        outline: none; border-color: var(--teal-mid); box-shadow: 0 0 0 4px var(--teal-soft); background: #fff;
+      }
+      textarea.form-control { resize: vertical; min-height: 90px; }
+
+      /* ---- Profile header with avatar ---- */
+      .profile-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.75rem; }
+      .avatar-circle {
+        width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0;
+        background: var(--teal-deep); color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--font-display); font-size: 1.4rem; font-weight: 500;
+      }
+
+      /* ---- Completeness meter (signature element) ---- */
+      .completeness-card {
+        background: var(--teal-soft);
+        border-radius: var(--radius-md);
+        padding: 1rem 1.15rem;
+        margin-bottom: 1.5rem;
+      }
+      .completeness-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
+      .completeness-label { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--teal-mid); }
+      .completeness-value { font-family: var(--font-mono); font-size: 0.95rem; color: var(--teal-deep); font-weight: 500; }
+      .completeness-bar { height: 6px; background: rgba(23,52,46,0.1); border-radius: 999px; overflow: hidden; }
+      .completeness-fill { height: 100%; background: var(--teal-mid); border-radius: 999px; transition: width 0.25s ease; }
+      .completeness-hint { font-size: 0.78rem; color: var(--teal-deep); margin: 0.5rem 0 0 0; }
+
+      /* ---- Live BMI card ---- */
+      .bmi-card { background: #fbfdfc; border: 1px solid var(--line); border-radius: var(--radius-md); padding: 1rem 1.15rem; }
+      .bmi-card .bmi-row { display: flex; justify-content: space-between; align-items: baseline; }
+      .bmi-card .bmi-value { font-family: var(--font-mono); font-size: 1.6rem; color: var(--teal-deep); font-weight: 500; }
+      .bmi-card .bmi-tag {
+        font-family: var(--font-mono); font-size: 0.72rem; padding: 0.2rem 0.55rem;
+        border-radius: 999px; background: var(--teal-soft); color: var(--teal-deep);
+      }
+      .bmi-card p { margin: 0.5rem 0 0 0; font-size: 0.78rem; color: var(--ink-soft); }
+
+      .char-count { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-soft); text-align: right; margin-top: 0.3rem; }
+
+      @media (max-width: 992px) {
+        .d-flex { flex-wrap: wrap; }
+        .sidebar { width: 100%; min-height: auto; }
+        .col-lg-8, .col-lg-4, .col-md-6, .col-12 { max-width: 100%; flex: 0 0 100%; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+
+      :focus-visible { outline: 2px solid var(--teal-mid); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <div class="d-flex">
+      <aside class="sidebar p-3">
+        <div class="brand-mark">
+          <span class="dot"></span>
+          <h4>AI Health Companion</h4>
+        </div>
+        <p class="text-muted small mb-4">Patient wellness and medical support</p>
+        <ul class="nav flex-column" style="list-style: none; margin: 0; padding: 0;">
+          {% if current_user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('reports.list_reports') }}">Reports</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('chatbot.chat') }}">AI Chat</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('diet.index') }}">Diet</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('exercise.index') }}">Exercise</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('medicines.index') }}">Medicines</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('appointments.index') }}">Appointments</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('pdf_generator.index') }}">PDF Summary</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{{ url_for('profile.index') }}">Profile</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Register</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+          {% endif %}
+        </ul>
+      </aside>
+
+      <main class="main-content p-4 flex-grow-1">
+        <nav class="navbar px-4 py-3 mb-4">
+          <div>
+            <span class="eyebrow">Your details</span>
+            <h5>Profile</h5>
+          </div>
+          <div>
+            {% if current_user.is_authenticated %}
+            <span class="me-3 small text-muted">Hello, {{ current_user.full_name }}</span>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login') }}">Sign In</a>
+            {% endif %}
+          </div>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+              <div class="profile-header">
+                <div class="avatar-circle" id="avatar-initials">
+                  {{ (current_user.full_name or '?')[:1] | upper }}
+                </div>
+                <div>
+                  <h2 class="section-title" style="margin-bottom: 0.15rem;">{{ current_user.full_name or 'Your profile' }}</h2>
+                  <p class="section-sub" style="margin-bottom: 0;">Keep this up to date — it helps your AI summaries and reports stay accurate.</p>
+                </div>
+              </div>
+
+              <div class="completeness-card">
+                <div class="completeness-top">
+                  <span class="completeness-label">Profile completeness</span>
+                  <span class="completeness-value" id="completeness-value">0%</span>
+                </div>
+                <div class="completeness-bar"><div class="completeness-fill" id="completeness-fill" style="width: 0%;"></div></div>
+                <p class="completeness-hint" id="completeness-hint">Fill in the fields below to complete your profile.</p>
+              </div>
+
+              <form method="post" id="profile-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="height">Height (cm)</label>
+                    <input class="form-control profile-field" id="height" type="number" step="0.1" name="height" value="{{ current_user.height or '' }}" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="weight">Weight (kg)</label>
+                    <input class="form-control profile-field" id="weight" type="number" step="0.1" name="weight" value="{{ current_user.weight or '' }}" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="gender">Gender</label>
+                    <select class="form-select profile-field" id="gender" name="gender">
+                      <option value="" {% if not current_user.gender %}selected{% endif %}>Select one</option>
+                      <option value="female" {% if current_user.gender == 'female' %}selected{% endif %}>Female</option>
+                      <option value="male" {% if current_user.gender == 'male' %}selected{% endif %}>Male</option>
+                      <option value="non_binary" {% if current_user.gender == 'non_binary' %}selected{% endif %}>Non-binary</option>
+                      <option value="prefer_not_to_say" {% if current_user.gender == 'prefer_not_to_say' %}selected{% endif %}>Prefer not to say</option>
+                      <option value="self_described" {% if current_user.gender == 'self_described' %}selected{% endif %}>Prefer to self-describe</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="blood_group">Blood group</label>
+                    <select class="form-select profile-field" id="blood_group" name="blood_group">
+                      <option value="" {% if not current_user.blood_group %}selected{% endif %}>Select</option>
+                      {% for bg in ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'Not sure'] %}
+                      <option value="{{ bg }}" {% if current_user.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="emergency_contact">Emergency contact</label>
+                    <input class="form-control profile-field" id="emergency_contact" name="emergency_contact" placeholder="Name and phone number" value="{{ current_user.emergency_contact or '' }}" />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="medical_notes">Medical notes</label>
+                    <textarea class="form-control profile-field" id="medical_notes" name="medical_notes" rows="4" maxlength="1000">{{ current_user.medical_notes or '' }}</textarea>
+                    <div class="char-count" id="notes-char-count">0 / 1000</div>
+                  </div>
+                </div>
+                <button class="btn btn-primary mt-3" type="submit">Save profile</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+              <h5 class="section-title" style="font-size: 1.15rem;">Current BMI</h5>
+              <div class="bmi-card">
+                <div class="bmi-row">
+                  <span>Estimated BMI</span>
+                  <span class="bmi-value" id="bmi-value">{{ bmi if bmi is not none else '—' }}</span>
+                </div>
+                <span class="bmi-tag" id="bmi-tag">{{ 'Set height and weight' if bmi is none else '' }}</span>
+                <p>Updates live as you edit height and weight below — save the form to make it permanent.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        var heightField = document.getElementById('height');
+        var weightField = document.getElementById('weight');
+        var bmiValue = document.getElementById('bmi-value');
+        var bmiTag = document.getElementById('bmi-tag');
+        var notesField = document.getElementById('medical_notes');
+        var notesCharCount = document.getElementById('notes-char-count');
+        var profileFields = document.querySelectorAll('.profile-field');
+        var completenessFill = document.getElementById('completeness-fill');
+        var completenessValue = document.getElementById('completeness-value');
+        var completenessHint = document.getElementById('completeness-hint');
+
+        // ---- Live BMI recalculation ----
+        function updateBmi() {
+          var h = parseFloat(heightField.value);
+          var w = parseFloat(weightField.value);
+          if (!h || !w || h <= 0 || w <= 0) {
+            bmiValue.textContent = '—';
+            bmiTag.textContent = 'Set height and weight';
+            return;
+          }
+          var meters = h / 100;
+          var bmi = w / (meters * meters);
+          var tag = 'Typical range';
+          if (bmi < 18.5) tag = 'Below typical range';
+          else if (bmi < 25) tag = 'Typical range';
+          else if (bmi < 30) tag = 'Above typical range';
+          else tag = 'Well above typical range';
+          bmiValue.textContent = bmi.toFixed(1);
+          bmiTag.textContent = tag;
+        }
+        heightField.addEventListener('input', updateBmi);
+        weightField.addEventListener('input', updateBmi);
+
+        // ---- Medical notes character count ----
+        function updateCharCount() {
+          notesCharCount.textContent = notesField.value.length + ' / 1000';
+        }
+        notesField.addEventListener('input', updateCharCount);
+        updateCharCount();
+
+        // ---- Profile completeness meter ----
+        function updateCompleteness() {
+          var filled = 0;
+          profileFields.forEach(function (field) {
+            if (field.value && field.value.trim()) { filled++; }
+          });
+          var percent = Math.round((filled / profileFields.length) * 100);
+          completenessFill.style.width = percent + '%';
+          completenessValue.textContent = percent + '%';
+          completenessHint.textContent = percent === 100
+            ? 'Your profile is fully filled in — nice work.'
+            : 'Fill in the remaining fields for more accurate AI summaries.';
+        }
+        profileFields.forEach(function (field) {
+          field.addEventListener('input', updateCompleteness);
+          field.addEventListener('change', updateCompleteness);
+        });
+        updateCompleteness();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Health Companion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #16261f;
+        --ink-soft: #4b5d55;
+        --paper: #f1f6f2;
+        --card: #ffffff;
+        --line: #dde6e0;
+
+        --teal-deep: #17342e;
+        --teal-mid: #2f7d69;
+        --teal-soft: #e6f1ec;
+
+        --coral: #e2694b;
+        --coral-soft: #fbe9e3;
+
+        --amber: #c98a1f;
+        --amber-soft: #faf1de;
+
+        --font-display: "Fraunces", serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "IBM Plex Mono", monospace;
+
+        --radius-lg: 1.25rem;
+        --radius-md: 0.85rem;
+        --radius-sm: 0.5rem;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        font-family: var(--font-body);
+        color: var(--ink);
+      }
+
+      .d-flex { display: flex; flex-wrap: nowrap; }
+      .flex-column { display: flex; flex-direction: column; }
+      .flex-grow-1 { flex: 1 1 auto; }
+      .p-2 { padding: 0.5rem; }
+      .p-3 { padding: 1rem; }
+      .p-4 { padding: 1.75rem; }
+      .p-5 { padding: 3rem; }
+      .px-4 { padding-left: 1.75rem; padding-right: 1.75rem; }
+      .py-3 { padding-top: 1rem; padding-bottom: 1rem; }
+      .mb-4 { margin-bottom: 1.5rem; }
+      .mb-3 { margin-bottom: 1rem; }
+      .mb-2 { margin-bottom: 0.75rem; }
+      .mb-0 { margin-bottom: 0; }
+      .mt-3 { margin-top: 1rem; }
+      .mt-4 { margin-top: 1.5rem; }
+      .me-2 { margin-right: 0.5rem; }
+      .me-3 { margin-right: 1rem; }
+      .row { display: flex; flex-wrap: wrap; margin: 0 -0.75rem; }
+      .row.g-3 { gap: 1rem 0; }
+      .row.g-4 { gap: 1.75rem; }
+      .justify-content-between { justify-content: space-between; }
+      .align-items-center { align-items: center; }
+      .col-12 { flex: 0 0 100%; max-width: 100%; padding: 0 0.75rem; }
+      .col-md-4 { flex: 0 0 33.333333%; max-width: 33.333333%; padding: 0 0.75rem; }
+      .col-md-6 { flex: 0 0 50%; max-width: 50%; padding: 0 0.75rem; }
+
+      /* ---- Sidebar ---- */
+      .sidebar {
+        width: 264px;
+        min-height: 100vh;
+        background: var(--teal-deep);
+        color: #f1f6f2;
+      }
+      .sidebar .brand-mark { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+      .sidebar .brand-mark .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); flex-shrink: 0; }
+      .sidebar h4 { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; margin: 0; color: #fff; }
+      .sidebar p { color: #a9c2b9; }
+      .sidebar .nav-link {
+        display: flex; align-items: center; gap: 0.6rem; text-decoration: none;
+        padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); margin-bottom: 0.25rem;
+        color: #cfe1da; font-size: 0.925rem; transition: background 0.15s ease, color 0.15s ease;
+      }
+      .sidebar .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+      .sidebar .nav-link.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
+
+      .main-content { background: var(--paper); }
+
+      .navbar {
+        display: flex; justify-content: space-between; align-items: center;
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      }
+      .navbar h5 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 0; color: var(--teal-deep); }
+      .navbar .eyebrow {
+        font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--teal-mid); display: block; margin-bottom: 0.2rem;
+      }
+
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+      .border-0 { border: 0 !important; }
+      .rounded-4 { border-radius: var(--radius-lg); }
+      .shadow-sm { box-shadow: 0 12px 32px rgba(23, 52, 46, 0.06); }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        padding: 0.85rem 1.4rem; border-radius: var(--radius-md); text-decoration: none;
+        border: 1px solid transparent; font-family: var(--font-body); font-weight: 600;
+        font-size: 0.95rem; cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary { background: var(--teal-mid); color: #fff; border-color: var(--teal-mid); }
+      .btn-primary:hover { background: #256656; }
+      .btn-outline-primary { background: transparent; color: var(--teal-mid); border-color: var(--teal-mid); }
+      .btn-outline-primary:hover { background: var(--teal-soft); }
+      .btn-sm { padding: 0.5rem 0.8rem; font-size: 0.8rem; }
+
+      .text-muted { color: var(--ink-soft); }
+      .small { font-size: 0.875rem; }
+
+      .alert { padding: 0.9rem 1.15rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.925rem; }
+      .alert.alert-success { background: var(--teal-soft); color: #1c5344; border: 1px solid #bfe0d2; }
+      .alert.alert-danger { background: var(--coral-soft); color: #9c3d26; border: 1px solid #f2c3b1; }
+      .alert.alert-warning { background: var(--amber-soft); color: #7a5804; border: 1px solid #eed6a0; }
+      .alert.alert-info { background: var(--teal-soft); color: #1b4f91; border: 1px solid #bfe0d2; }
+
+      /* ---- Hero ---- */
+      .hero-card {
+        background: linear-gradient(135deg, var(--teal-deep), #1f4c42);
+        color: #eaf3ee;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-card::after {
+        content: "";
+        position: absolute;
+        right: -60px;
+        top: -60px;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.05);
+      }
+      .hero-eyebrow {
+        font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em;
+        text-transform: uppercase; color: #9fd6c1; margin: 0 0 0.75rem 0;
+      }
+      .display-5 {
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: 2.6rem;
+        line-height: 1.1;
+        margin: 0 0 1rem 0;
+        color: #fff;
+        position: relative;
+      }
+      .lead { font-size: 1.1rem; color: #cfe4db; line-height: 1.6; max-width: 42rem; position: relative; }
+
+      .safety-banner {
+        display: flex;
+        gap: 0.65rem;
+        align-items: flex-start;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.18);
+        border-radius: var(--radius-md);
+        padding: 0.85rem 1.1rem;
+        font-size: 0.85rem;
+        color: #dcecE4;
+        margin-top: 1.5rem;
+        max-width: 42rem;
+        position: relative;
+      }
+      .safety-banner .glyph { font-family: var(--font-mono); flex-shrink: 0; color: #9fd6c1; }
+
+      .hero-actions { margin-top: 1.75rem; display: flex; gap: 0.75rem; flex-wrap: wrap; position: relative; }
+      .hero-actions .btn-outline-primary { color: #eaf3ee; border-color: rgba(255,255,255,0.4); }
+      .hero-actions .btn-outline-primary:hover { background: rgba(255,255,255,0.1); }
+
+      /* ---- Section headers ---- */
+      .section-heading {
+        font-family: var(--font-display); font-weight: 500; font-size: 1.5rem;
+        color: var(--teal-deep); margin: 0 0 0.4rem 0;
+      }
+      .section-heading-sub { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 1.5rem 0; }
+
+      /* ---- Feature grid (signature element) ---- */
+      .feature-card { height: 100%; }
+      .feature-icon {
+        width: 44px; height: 44px; border-radius: 0.75rem;
+        background: var(--teal-soft); color: var(--teal-deep);
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--font-mono); font-size: 1.1rem; margin-bottom: 0.9rem;
+      }
+      .feature-title { font-family: var(--font-display); font-weight: 500; font-size: 1.1rem; margin: 0 0 0.5rem 0; color: var(--ink); }
+      .feature-desc { font-size: 0.875rem; color: var(--ink-soft); line-height: 1.55; margin: 0; }
+
+      /* ---- How it works strip ---- */
+      .steps-strip { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+      .step-card { flex: 1 1 220px; display: flex; gap: 0.85rem; }
+      .step-number {
+        width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+        background: var(--teal-deep); color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--font-mono); font-size: 0.85rem;
+      }
+      .step-title { font-weight: 600; font-size: 0.92rem; margin: 0 0 0.3rem 0; }
+      .step-desc { font-size: 0.85rem; color: var(--ink-soft); margin: 0; line-height: 1.5; }
+
+      /* ---- Closing CTA ---- */
+      .cta-card { text-align: center; }
+      .cta-card .section-heading { font-size: 1.5rem; }
+
+      @media (max-width: 992px) {
+        .d-flex { flex-wrap: wrap; }
+        .sidebar { width: 100%; min-height: auto; }
+        .col-md-4, .col-md-6, .col-12 { max-width: 100%; flex: 0 0 100%; }
+        .display-5 { font-size: 2rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+
+      :focus-visible { outline: 2px solid var(--teal-mid); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <div class="d-flex">
+      <aside class="sidebar p-3">
+        <div class="brand-mark">
+          <span class="dot"></span>
+          <h4>AI Health Companion</h4>
+        </div>
+        <p class="text-muted small mb-4">Patient wellness and medical support</p>
+        <ul class="nav flex-column" style="list-style: none; margin: 0; padding: 0;">
+          {% if current_user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('reports.list_reports') }}">Reports</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('chatbot.chat') }}">AI Chat</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('diet.index') }}">Diet</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('exercise.index') }}">Exercise</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('medicines.index') }}">Medicines</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('appointments.index') }}">Appointments</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('pdf_generator.index') }}">PDF Summary</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('profile.index') }}">Profile</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Register</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+          {% endif %}
+        </ul>
+      </aside>
+
+      <main class="main-content p-4 flex-grow-1">
+        <nav class="navbar px-4 py-3 mb-4">
+          <div>
+            <span class="eyebrow">Welcome</span>
+            <h5>Healthcare support, organized for you</h5>
+          </div>
+          <div>
+            {% if current_user.is_authenticated %}
+            <span class="me-3 small text-muted">Hello, {{ current_user.full_name }}</span>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login') }}">Sign In</a>
+            {% endif %}
+          </div>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="hero-card p-5 rounded-4 shadow-sm mb-4">
+          <p class="hero-eyebrow">AI Health Companion</p>
+          <h1 class="display-5">Understand your health, one report at a time</h1>
+          <p class="lead">Organize your reports, understand your lab results in plain language, and keep track of medicines, appointments, and wellness habits — all in one calm place.</p>
+
+          <div class="safety-banner">
+            <span class="glyph">i</span>
+            <span>This is an educational wellness app. It does not provide medical diagnosis and should not replace professional medical advice.</span>
+          </div>
+
+          <div class="hero-actions">
+            {% if current_user.is_authenticated %}
+            <a class="btn btn-primary" href="{{ url_for('dashboard.index') }}">Go to dashboard</a>
+            {% else %}
+            <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Create account</a>
+            <a class="btn btn-outline-primary" href="{{ url_for('auth.login') }}">Login</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <h2 class="section-heading">Everything in one place</h2>
+        <p class="section-heading-sub">A calm, organized way to keep track of the parts of your health that usually live in five different apps.</p>
+
+        <div class="row g-4 mb-4">
+          <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 p-4 feature-card">
+              <div class="feature-icon">📄</div>
+              <h3 class="feature-title">Reports, explained</h3>
+              <p class="feature-desc">Upload a PDF or photo of your lab results and get plain-language analysis with flagged values, alongside the raw numbers.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 p-4 feature-card">
+              <div class="feature-icon">AI</div>
+              <h3 class="feature-title">Ask anything</h3>
+              <p class="feature-desc">Chat about your reports, nutrition, or general wellness questions, with context pulled from your own history.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 p-4 feature-card">
+              <div class="feature-icon">℞</div>
+              <h3 class="feature-title">Medicines &amp; appointments</h3>
+              <p class="feature-desc">Track dosages, schedules, and upcoming visits in one timeline, with reminders for what's coming up next.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 p-4 feature-card">
+              <div class="feature-icon">🍽</div>
+              <h3 class="feature-title">Diet suggestions</h3>
+              <p class="feature-desc">Personalized meal ideas based on your recent reports and goals — searchable by meal type.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 p-4 feature-card">
+              <div class="feature-icon">↝</div>
+              <h3 class="feature-title">Exercise guidance</h3>
+              <p class="feature-desc">Activities matched to your profile, with estimated time so you can fit them into a real day.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 p-4 feature-card">
+              <div class="feature-icon">⇩</div>
+              <h3 class="feature-title">One-tap PDF summary</h3>
+              <p class="feature-desc">Export a clean summary of your profile, reports, and care plan to share with a clinician.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 p-4 mb-4">
+          <h2 class="section-heading">How it works</h2>
+          <p class="section-heading-sub">Three steps to get from a stack of lab PDFs to a plan you can actually follow.</p>
+          <div class="steps-strip">
+            <div class="step-card">
+              <div class="step-number">1</div>
+              <div>
+                <p class="step-title">Create your profile</p>
+                <p class="step-desc">A couple of minutes of basics — the more complete it is, the more accurate your AI summaries will be.</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-number">2</div>
+              <div>
+                <p class="step-title">Upload a report</p>
+                <p class="step-desc">Drop in a PDF or photo. Lab values are pulled out automatically and flagged if anything's outside range.</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-number">3</div>
+              <div>
+                <p class="step-title">Follow your plan</p>
+                <p class="step-desc">See diet and exercise suggestions, keep medicines and appointments on schedule, and ask questions anytime.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% if not current_user.is_authenticated %}
+        <div class="card shadow-sm border-0 rounded-4 p-5 cta-card">
+          <h2 class="section-heading">Ready to get started?</h2>
+          <p class="section-heading-sub">It takes about two minutes to set up your profile.</p>
+          <div class="hero-actions" style="justify-content: center;">
+            <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Create account</a>
+            <a class="btn btn-outline-primary" style="color: var(--teal-mid); border-color: var(--teal-mid);" href="{{ url_for('auth.login') }}">Login</a>
+          </div>
+        </div>
+        {% endif %}
+      </main>
+    </div>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        // internal javascript available
+      });
+    </script>
+  </body>
+</html>

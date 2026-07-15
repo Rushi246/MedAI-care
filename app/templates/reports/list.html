@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Health Companion — Health History</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #16261f;
+        --ink-soft: #4b5d55;
+        --paper: #f1f6f2;
+        --card: #ffffff;
+        --line: #dde6e0;
+
+        --teal-deep: #17342e;
+        --teal-mid: #2f7d69;
+        --teal-soft: #e6f1ec;
+
+        --coral: #e2694b;
+        --coral-soft: #fbe9e3;
+
+        --amber: #c98a1f;
+        --amber-soft: #faf1de;
+
+        --font-display: "Fraunces", serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "IBM Plex Mono", monospace;
+
+        --radius-lg: 1.25rem;
+        --radius-md: 0.85rem;
+        --radius-sm: 0.5rem;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        font-family: var(--font-body);
+        color: var(--ink);
+      }
+
+      .d-flex { display: flex; flex-wrap: nowrap; }
+      .flex-column { display: flex; flex-direction: column; }
+      .flex-grow-1 { flex: 1 1 auto; }
+      .p-2 { padding: 0.5rem; }
+      .p-3 { padding: 1rem; }
+      .p-4 { padding: 1.75rem; }
+      .px-4 { padding-left: 1.75rem; padding-right: 1.75rem; }
+      .py-3 { padding-top: 1rem; padding-bottom: 1rem; }
+      .mb-4 { margin-bottom: 1.5rem; }
+      .mb-3 { margin-bottom: 1rem; }
+      .mb-2 { margin-bottom: 0.75rem; }
+      .mb-0 { margin-bottom: 0; }
+      .mt-3 { margin-top: 1rem; }
+      .me-2 { margin-right: 0.5rem; }
+      .me-3 { margin-right: 1rem; }
+      .row { display: flex; flex-wrap: wrap; margin: 0 -0.75rem; }
+      .row.g-3 { gap: 1rem 0; }
+      .justify-content-between { justify-content: space-between; }
+      .align-items-center { align-items: center; }
+      .col-12 { flex: 0 0 100%; max-width: 100%; padding: 0 0.75rem; }
+      .col-md-6 { flex: 0 0 50%; max-width: 50%; padding: 0 0.75rem; }
+
+      /* ---- Sidebar ---- */
+      .sidebar {
+        width: 264px;
+        min-height: 100vh;
+        background: var(--teal-deep);
+        color: #f1f6f2;
+      }
+      .sidebar .brand-mark { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+      .sidebar .brand-mark .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); flex-shrink: 0; }
+      .sidebar h4 { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; margin: 0; color: #fff; }
+      .sidebar p { color: #a9c2b9; }
+      .sidebar .nav-link {
+        display: flex; align-items: center; gap: 0.6rem; text-decoration: none;
+        padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); margin-bottom: 0.25rem;
+        color: #cfe1da; font-size: 0.925rem; transition: background 0.15s ease, color 0.15s ease;
+      }
+      .sidebar .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+      .sidebar .nav-link.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
+
+      .main-content { background: var(--paper); }
+
+      .navbar {
+        display: flex; justify-content: space-between; align-items: center;
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      }
+      .navbar h5 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 0; color: var(--teal-deep); }
+      .navbar .eyebrow {
+        font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--teal-mid); display: block; margin-bottom: 0.2rem;
+      }
+
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+      .border-0 { border: 0 !important; }
+      .rounded-4 { border-radius: var(--radius-lg); }
+      .shadow-sm { box-shadow: 0 12px 32px rgba(23, 52, 46, 0.06); }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+        padding: 0.8rem 1.15rem; border-radius: var(--radius-md); text-decoration: none;
+        border: 1px solid transparent; font-family: var(--font-body); font-weight: 600;
+        font-size: 0.9rem; cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      .btn-primary { background: var(--teal-mid); color: #fff; border-color: var(--teal-mid); }
+      .btn-primary:hover { background: #256656; }
+      .btn-outline-primary { background: transparent; color: var(--teal-mid); border-color: var(--teal-mid); }
+      .btn-outline-primary:hover { background: var(--teal-soft); }
+      .btn-sm { padding: 0.5rem 0.8rem; font-size: 0.8rem; }
+      .btn-ghost { background: transparent; color: var(--teal-mid); border-color: var(--line); }
+      .btn-ghost:hover { background: var(--teal-soft); }
+
+      .text-muted { color: var(--ink-soft); }
+      .small { font-size: 0.875rem; }
+
+      .alert { padding: 0.9rem 1.15rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.925rem; }
+      .alert.alert-success { background: var(--teal-soft); color: #1c5344; border: 1px solid #bfe0d2; }
+      .alert.alert-danger { background: var(--coral-soft); color: #9c3d26; border: 1px solid #f2c3b1; }
+      .alert.alert-warning { background: var(--amber-soft); color: #7a5804; border: 1px solid #eed6a0; }
+      .alert.alert-info { background: var(--teal-soft); color: #1b4f91; border: 1px solid #bfe0d2; }
+
+      .section-title { font-family: var(--font-display); font-weight: 500; font-size: 1.85rem; color: var(--teal-deep); margin: 0; }
+      .section-sub { color: var(--ink-soft); font-size: 0.9rem; margin: 0.3rem 0 0 0; }
+
+      /* ---- Controls ---- */
+      .controls-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1.5rem 0; }
+      .search-box { flex: 1 1 220px; }
+      .search-box input {
+        width: 100%; padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-md);
+        background: #fbfdfc; font-family: var(--font-body); font-size: 0.9rem; color: var(--ink);
+      }
+      .search-box input:focus {
+        outline: none; border-color: var(--teal-mid); box-shadow: 0 0 0 4px var(--teal-soft); background: #fff;
+      }
+      .filter-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .filter-chip {
+        font-family: var(--font-mono); font-size: 0.78rem; padding: 0.5rem 0.8rem;
+        border-radius: 999px; border: 1px solid var(--line); background: #fff;
+        color: var(--ink-soft); cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+      }
+      .filter-chip.active { background: var(--teal-deep); color: #fff; border-color: var(--teal-deep); }
+
+      /* ---- Report card ---- */
+      .report-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+      .report-title { font-family: var(--font-display); font-weight: 500; font-size: 1.2rem; color: var(--ink); margin: 0 0 0.2rem 0; }
+      .report-filename { color: var(--ink-soft); font-size: 0.85rem; margin: 0 0 0.15rem 0; }
+      .report-date { font-family: var(--font-mono); font-size: 0.75rem; color: var(--teal-mid); }
+
+      .abnormal-badge {
+        font-family: var(--font-mono); font-size: 0.68rem; padding: 0.2rem 0.55rem;
+        border-radius: 999px; background: var(--coral-soft); color: #9c3d26; white-space: nowrap; flex-shrink: 0;
+      }
+      .abnormal-badge.clear { background: var(--teal-soft); color: var(--teal-deep); }
+
+      .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+        font-size: 0.85rem;
+      }
+      .report-table th, .report-table td {
+        padding: 0.65rem 0.7rem;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+      .report-table th {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--teal-mid);
+        font-weight: 600;
+        border-bottom: 1px solid var(--line);
+      }
+      .report-table tr:last-child td { border-bottom: none; }
+      .result-cell { display: flex; align-items: center; gap: 0.45rem; }
+      .flag-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--teal-mid); }
+      .flag-dot.high, .flag-dot.low { background: var(--coral); }
+      .flag-tag {
+        font-family: var(--font-mono); font-size: 0.65rem; padding: 0.05rem 0.4rem;
+        border-radius: 999px; background: var(--coral-soft); color: #9c3d26;
+      }
+
+      .report-note { margin-top: 0.75rem; font-size: 0.85rem; color: var(--ink-soft); }
+      .analysis-heading {
+        margin: 1.25rem 0 0.4rem;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--teal-mid);
+      }
+      .analysis-text { font-size: 0.9rem; color: var(--ink); line-height: 1.55; margin: 0; }
+
+      .empty-state { text-align: center; color: var(--ink-soft); padding: 2.5rem 1rem; }
+      .empty-state .glyph { font-family: var(--font-display); font-size: 2rem; color: var(--teal-mid); margin-bottom: 0.5rem; }
+
+      @media (max-width: 992px) {
+        .d-flex { flex-wrap: wrap; }
+        .sidebar { width: 100%; min-height: auto; }
+        .col-md-6, .col-12 { max-width: 100%; flex: 0 0 100%; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+
+      :focus-visible { outline: 2px solid var(--teal-mid); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <div class="d-flex">
+      <aside class="sidebar p-3">
+        <div class="brand-mark">
+          <span class="dot"></span>
+          <h4>AI Health Companion</h4>
+        </div>
+        <p class="text-muted small mb-4">Patient wellness and medical support</p>
+        <ul class="nav flex-column" style="list-style: none; margin: 0; padding: 0;">
+          {% if current_user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{{ url_for('reports.list_reports') }}">Reports</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('chatbot.chat') }}">AI Chat</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('diet.index') }}">Diet</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('exercise.index') }}">Exercise</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('medicines.index') }}">Medicines</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('appointments.index') }}">Appointments</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('pdf_generator.index') }}">PDF Summary</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('profile.index') }}">Profile</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Register</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+          {% endif %}
+        </ul>
+      </aside>
+
+      <main class="main-content p-4 flex-grow-1">
+        <nav class="navbar px-4 py-3 mb-4">
+          <div>
+            <span class="eyebrow">Lab reports</span>
+            <h5>Health history</h5>
+          </div>
+          <div>
+            {% if current_user.is_authenticated %}
+            <span class="me-3 small text-muted">Hello, {{ current_user.full_name }}</span>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login') }}">Sign In</a>
+            {% endif %}
+          </div>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h2 class="section-title">Health history</h2>
+            <p class="section-sub">{{ reports|length if reports else 0 }} reports on file, with lab values and AI analysis.</p>
+          </div>
+          <a class="btn btn-primary" href="{{ url_for('reports.upload') }}">Upload new report</a>
+        </div>
+
+        {% if reports %}
+        <div class="controls-row">
+          <div class="search-box">
+            <input type="search" id="report-search" placeholder="Search by report type or file name" />
+          </div>
+          <div class="filter-chips" id="type-filters">
+            <button type="button" class="filter-chip active" data-filter="all">All</button>
+            <!-- Additional chips generated from report_type below -->
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-3" id="report-grid">
+          {% for report in reports %}
+          {% set has_numeric_values = false %}
+          {% for result in report.extracted_results %}
+            {% if result.result != 'Pending review' %}
+              {% set has_numeric_values = true %}
+            {% endif %}
+          {% endfor %}
+          <div class="col-md-6 report-item"
+               data-report-type="{{ report.report_type | lower }}"
+               data-search="{{ (report.report_type ~ ' ' ~ report.original_filename) | lower }}">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+              <div class="report-card-head">
+                <div>
+                  <h5 class="report-title">{{ report.report_type }}</h5>
+                  <p class="report-filename">{{ report.original_filename }}</p>
+                  <span class="report-date">Uploaded {{ report.uploaded_at.strftime('%Y-%m-%d') }}</span>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                  {% if report.extracted_results %}
+                  <span class="abnormal-badge" data-badge-for="report-{{ loop.index }}">—</span>
+                  {% endif %}
+                  <button type="button" class="delete-report-btn" data-report-id="{{ report.id }}" title="Delete this report" aria-label="Delete report" style="background: transparent; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.4rem 0.6rem; color: var(--coral); cursor: pointer; font-size: 0.9rem; transition: all 0.15s ease;">
+                    <svg style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {% if report.extracted_results %}
+              <table class="report-table" id="table-{{ loop.index }}">
+                <thead>
+                  <tr>
+                    <th>Test</th>
+                    <th>Result</th>
+                    <th>Reference range</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for result in report.extracted_results %}
+                  <tr data-result="{{ result.result }}" data-reference="{{ result.reference_range }}">
+                    <td>{{ result.test_name }}</td>
+                    <td>
+                      <span class="result-cell">
+                        <span class="flag-dot"></span>
+                        <span>
+                          {{ result.result }}{% if result.unit and result.unit not in result.result %} {{ result.unit }}{% endif %}
+                        </span>
+                      </span>
+                    </td>
+                    <td>{{ result.reference_range }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              {% else %}
+              <p class="report-note">No lab values could be extracted from this report. Diet and exercise recommendations are not available until the report contains measurable results.</p>
+              {% endif %}
+
+              <div class="analysis-heading">AI Clinical Summary</div>
+              <div class="analysis-text">
+                {{ ((report.ai_summary if report.ai_summary else 'Summary pending') | replace('\n', '<br>') | safe) }}
+              </div>
+              {% if not has_numeric_values %}
+              <p class="report-note">Because this report does not contain confirmed numeric values, no diet or exercise guidance is shown.</p>
+              {% endif %}
+            </div>
+          </div>
+          {% else %}
+          <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-4 empty-state">
+              <div class="glyph">📋</div>
+              <p class="mb-0">No reports yet. Start by uploading one.</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="empty-state" id="no-results-state" style="display: none;">No reports match your search or filter.</p>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        // ---- Parse a reference range like "12-16", "70 - 100 mg/dL", "<200", ">40" ----
+        function parseRange(text) {
+          if (!text) return null;
+          var lt = text.match(/^[^\d]*<\s*(\d+(\.\d+)?)/);
+          if (lt) return { max: parseFloat(lt[1]) };
+          var gt = text.match(/^[^\d]*>\s*(\d+(\.\d+)?)/);
+          if (gt) return { min: parseFloat(gt[1]) };
+          var between = text.match(/(\d+(\.\d+)?)\s*[-–to]+\s*(\d+(\.\d+)?)/i);
+          if (between) return { min: parseFloat(between[1]), max: parseFloat(between[3]) };
+          return null;
+        }
+        function parseResultValue(text) {
+          if (!text) return null;
+          var match = text.match(/(\d+(\.\d+)?)/);
+          return match ? parseFloat(match[1]) : null;
+        }
+
+        // ---- Flag abnormal rows + per-report abnormal badge ----
+        document.querySelectorAll('.report-table').forEach(function (table) {
+          var abnormalCount = 0;
+          var totalNumeric = 0;
+          table.querySelectorAll('tbody tr').forEach(function (row) {
+            var resultText = row.getAttribute('data-result');
+            var rangeText = row.getAttribute('data-reference');
+            var value = parseResultValue(resultText);
+            var range = parseRange(rangeText);
+            var dot = row.querySelector('.flag-dot');
+            if (value === null || !range) return;
+            totalNumeric++;
+            var flag = null;
+            if (range.min !== undefined && value < range.min) flag = 'low';
+            if (range.max !== undefined && value > range.max) flag = flag || 'high';
+            if (flag) {
+              abnormalCount++;
+              dot.classList.add(flag);
+              var tag = document.createElement('span');
+              tag.className = 'flag-tag';
+              tag.textContent = flag === 'high' ? 'High' : 'Low';
+              row.querySelector('.result-cell').appendChild(tag);
+            }
+          });
+
+          var reportItem = table.closest('.report-item');
+          var badge = reportItem ? reportItem.querySelector('[data-badge-for]') : null;
+          if (badge) {
+            if (totalNumeric === 0) {
+              badge.textContent = 'No numeric data';
+            } else if (abnormalCount > 0) {
+              badge.textContent = abnormalCount + ' flagged';
+            } else {
+              badge.textContent = 'All in range';
+              badge.classList.add('clear');
+            }
+          }
+        });
+
+        // ---- Build report-type filter chips dynamically ----
+        var items = document.querySelectorAll('.report-item');
+        var filterContainer = document.getElementById('type-filters');
+        var seenTypes = {};
+        var typeLabels = [];
+        items.forEach(function (item) {
+          var type = item.getAttribute('data-report-type');
+          if (type && !seenTypes[type]) { seenTypes[type] = true; typeLabels.push(type); }
+        });
+        if (filterContainer) {
+          typeLabels.forEach(function (type) {
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'filter-chip';
+            chip.setAttribute('data-filter', type);
+            chip.textContent = type.charAt(0).toUpperCase() + type.slice(1);
+            filterContainer.appendChild(chip);
+          });
+        }
+
+        var activeFilter = 'all';
+        var searchInput = document.getElementById('report-search');
+        var noResults = document.getElementById('no-results-state');
+
+        function applyFilters() {
+          var query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+          var visibleCount = 0;
+          items.forEach(function (item) {
+            var matchesType = activeFilter === 'all' || item.getAttribute('data-report-type') === activeFilter;
+            var matchesSearch = !query || item.getAttribute('data-search').indexOf(query) !== -1;
+            var show = matchesType && matchesSearch;
+            item.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+          });
+          if (noResults) { noResults.style.display = (visibleCount === 0 && items.length > 0) ? 'block' : 'none'; }
+        }
+
+        if (filterContainer) {
+          filterContainer.addEventListener('click', function (e) {
+            var chip = e.target.closest('.filter-chip');
+            if (!chip) return;
+            filterContainer.querySelectorAll('.filter-chip').forEach(function (c) { c.classList.remove('active'); });
+            chip.classList.add('active');
+            activeFilter = chip.getAttribute('data-filter');
+            applyFilters();
+          });
+        }
+        if (searchInput) { searchInput.addEventListener('input', applyFilters); }
+
+        // ---- Delete report handler ----
+        document.querySelectorAll('.delete-report-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var reportId = btn.getAttribute('data-report-id');
+            if (confirm('Are you sure you want to delete this report? This action cannot be undone.')) {
+              var form = document.createElement('form');
+              form.method = 'POST';
+              form.action = '/reports/' + reportId + '/delete';
+              
+              var csrfInput = document.createElement('input');
+              csrfInput.type = 'hidden';
+              csrfInput.name = 'csrf_token';
+              csrfInput.value = '{{ csrf_token() }}';
+              form.appendChild(csrfInput);
+              
+              document.body.appendChild(form);
+              form.submit();
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

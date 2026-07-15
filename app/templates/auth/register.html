@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Health Companion — Register</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #16261f;
+        --ink-soft: #4b5d55;
+        --paper: #f1f6f2;
+        --card: #ffffff;
+        --line: #dde6e0;
+
+        --teal-deep: #17342e;
+        --teal-mid: #2f7d69;
+        --teal-soft: #e6f1ec;
+
+        --coral: #e2694b;
+        --coral-soft: #fbe9e3;
+
+        --amber: #c98a1f;
+        --amber-soft: #faf1de;
+
+        --font-display: "Fraunces", serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "IBM Plex Mono", monospace;
+
+        --radius-lg: 1.25rem;
+        --radius-md: 0.85rem;
+        --radius-sm: 0.5rem;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        font-family: var(--font-body);
+        color: var(--ink);
+      }
+
+      .d-flex { display: flex; flex-wrap: nowrap; }
+      .flex-column { display: flex; flex-direction: column; }
+      .flex-grow-1 { flex: 1 1 auto; }
+      .p-2 { padding: 0.5rem; }
+      .p-3 { padding: 1rem; }
+      .p-4 { padding: 1.75rem; }
+      .px-4 { padding-left: 1.75rem; padding-right: 1.75rem; }
+      .py-3 { padding-top: 1rem; padding-bottom: 1rem; }
+      .mb-4 { margin-bottom: 1.5rem; }
+      .mb-3 { margin-bottom: 1rem; }
+      .mb-2 { margin-bottom: 0.75rem; }
+      .mb-0 { margin-bottom: 0; }
+      .mt-3 { margin-top: 1rem; }
+      .mt-4 { margin-top: 1.5rem; }
+      .me-2 { margin-right: 0.5rem; }
+      .me-3 { margin-right: 1rem; }
+      .row { display: flex; flex-wrap: wrap; margin: 0 -0.75rem; }
+      .row.g-3 { gap: 1rem 0; }
+      .justify-content-center { justify-content: center; }
+      .justify-content-between { justify-content: space-between; }
+      .align-items-center { align-items: center; }
+      .col-12 { flex: 0 0 100%; max-width: 100%; padding: 0 0.75rem; }
+      .col-md-4 { flex: 0 0 33.333333%; max-width: 33.333333%; padding: 0 0.75rem; }
+      .col-md-6 { flex: 0 0 50%; max-width: 50%; padding: 0 0.75rem; }
+      .col-lg-8 { flex: 0 0 66.666667%; max-width: 66.666667%; padding: 0 0.75rem; }
+      .col-lg-4 { flex: 0 0 33.333333%; max-width: 33.333333%; padding: 0 0.75rem; }
+
+      /* ---- Sidebar ---- */
+      .sidebar {
+        width: 264px;
+        min-height: 100vh;
+        background: var(--teal-deep);
+        color: #f1f6f2;
+      }
+      .sidebar .brand-mark { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+      .sidebar .brand-mark .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); flex-shrink: 0; }
+      .sidebar h4 { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; margin: 0; color: #fff; }
+      .sidebar p { color: #a9c2b9; }
+      .sidebar .nav-link {
+        display: flex; align-items: center; gap: 0.6rem; text-decoration: none;
+        padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); margin-bottom: 0.25rem;
+        color: #cfe1da; font-size: 0.925rem; transition: background 0.15s ease, color 0.15s ease;
+      }
+      .sidebar .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+      .sidebar .nav-link.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
+
+      .main-content { background: var(--paper); }
+
+      .navbar {
+        display: flex; justify-content: space-between; align-items: center;
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      }
+      .navbar h5 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 0; color: var(--teal-deep); }
+      .navbar .eyebrow {
+        font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--teal-mid); display: block; margin-bottom: 0.2rem;
+      }
+
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+      .border-0 { border: 0 !important; }
+      .rounded-4 { border-radius: var(--radius-lg); }
+      .shadow-sm { box-shadow: 0 12px 32px rgba(23, 52, 46, 0.06); }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+        padding: 0.8rem 1.15rem; border-radius: var(--radius-md); text-decoration: none;
+        border: 1px solid transparent; font-family: var(--font-body); font-weight: 600;
+        font-size: 0.925rem; cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary { background: var(--teal-mid); color: #fff; border-color: var(--teal-mid); }
+      .btn-primary:hover { background: #256656; }
+      .btn-primary:disabled { background: #9cbcb0; border-color: #9cbcb0; cursor: not-allowed; }
+      .btn-outline-primary { background: transparent; color: var(--teal-mid); border-color: var(--teal-mid); }
+      .btn-outline-primary:hover { background: var(--teal-soft); }
+      .btn-ghost { background: transparent; color: var(--ink-soft); border-color: var(--line); }
+      .btn-ghost:hover { background: #f4f7f5; }
+      .btn-sm { padding: 0.5rem 0.8rem; font-size: 0.8rem; }
+
+      .text-muted { color: var(--ink-soft); }
+      .small { font-size: 0.875rem; }
+
+      .alert { padding: 0.9rem 1.15rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.925rem; }
+      .alert.alert-success { background: var(--teal-soft); color: #1c5344; border: 1px solid #bfe0d2; }
+      .alert.alert-danger { background: var(--coral-soft); color: #9c3d26; border: 1px solid #f2c3b1; }
+      .alert.alert-warning { background: var(--amber-soft); color: #7a5804; border: 1px solid #eed6a0; }
+      .alert.alert-info { background: var(--teal-soft); color: #1b4f91; border: 1px solid #bfe0d2; }
+
+      .section-title { font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; color: var(--teal-deep); margin: 0 0 0.35rem 0; }
+      .section-sub { color: var(--ink-soft); font-size: 0.925rem; margin: 0 0 1.5rem 0; }
+
+      .form-label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.85rem; color: var(--teal-deep); }
+      .form-hint { font-size: 0.75rem; color: var(--ink-soft); margin-top: 0.3rem; }
+      .form-control, .form-select {
+        width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm);
+        background: #fbfdfc; color: var(--ink); font-family: var(--font-body); font-size: 0.95rem;
+      }
+      .form-control:focus, .form-select:focus {
+        outline: none; border-color: var(--teal-mid); box-shadow: 0 0 0 4px var(--teal-soft); background: #fff;
+      }
+      .form-control::placeholder { color: #9aa8a2; }
+      .field-error { display: none; color: var(--coral); font-size: 0.78rem; margin-top: 0.3rem; font-family: var(--font-mono); }
+      .form-control.is-invalid { border-color: var(--coral); }
+      .form-control.is-invalid ~ .field-error, .input-group.is-invalid ~ .field-error { display: block; }
+      .input-group.is-invalid .form-control { border-color: var(--coral); }
+
+      .input-group { position: relative; }
+      .input-group .form-control { padding-right: 3rem; }
+      .input-group .toggle-visibility {
+        position: absolute; top: 50%; right: 0.6rem; transform: translateY(-50%);
+        background: none; border: none; color: var(--ink-soft); font-family: var(--font-mono);
+        font-size: 0.72rem; cursor: pointer; padding: 0.35rem 0.5rem; border-radius: 0.4rem;
+      }
+      .input-group .toggle-visibility:hover { background: var(--teal-soft); color: var(--teal-deep); }
+
+      /* ---- Password strength meter ---- */
+      .strength-meter { display: flex; gap: 0.3rem; margin-top: 0.5rem; }
+      .strength-meter .bar { height: 4px; flex: 1; border-radius: 2px; background: var(--line); transition: background-color 0.2s ease; }
+      .strength-label { font-family: var(--font-mono); font-size: 0.72rem; margin-top: 0.35rem; color: var(--ink-soft); }
+      .strength-weak .bar:nth-child(1) { background: var(--coral); }
+      .strength-fair .bar:nth-child(1),
+      .strength-fair .bar:nth-child(2) { background: var(--amber); }
+      .strength-good .bar:nth-child(1),
+      .strength-good .bar:nth-child(2),
+      .strength-good .bar:nth-child(3) { background: var(--teal-mid); }
+      .strength-strong .bar { background: var(--teal-mid); }
+
+      /* ---- Stepper (signature element) ---- */
+      .stepper { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 2rem; }
+      .step-node { display: flex; align-items: center; gap: 0.6rem; flex: 1; }
+      .step-node .circle {
+        width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--font-mono); font-size: 0.8rem;
+        background: var(--teal-soft); color: var(--teal-mid); border: 1px solid var(--teal-soft);
+      }
+      .step-node.active .circle { background: var(--teal-mid); color: #fff; border-color: var(--teal-mid); }
+      .step-node.done .circle { background: var(--teal-deep); color: #fff; border-color: var(--teal-deep); }
+      .step-node .step-text { font-size: 0.85rem; color: var(--ink-soft); }
+      .step-node.active .step-text { color: var(--teal-deep); font-weight: 600; }
+      .step-connector { flex: 0 0 auto; width: 40px; height: 1px; background: var(--line); }
+
+      .form-step { display: none; }
+      .form-step.active { display: block; }
+
+      /* ---- BMI live preview ---- */
+      .bmi-card {
+        background: var(--teal-soft);
+        border-radius: var(--radius-md);
+        padding: 1rem 1.15rem;
+        margin-top: 0.5rem;
+      }
+      .bmi-card .bmi-row { display: flex; justify-content: space-between; align-items: baseline; }
+      .bmi-card .bmi-value { font-family: var(--font-mono); font-size: 1.6rem; color: var(--teal-deep); font-weight: 500; }
+      .bmi-card .bmi-tag {
+        font-family: var(--font-mono); font-size: 0.72rem; padding: 0.2rem 0.55rem;
+        border-radius: 999px; background: #fff; color: var(--teal-deep);
+      }
+      .bmi-card p { margin: 0.35rem 0 0 0; font-size: 0.78rem; color: var(--ink-soft); }
+
+      .step-actions { display: flex; justify-content: space-between; margin-top: 1.75rem; }
+
+      @media (max-width: 992px) {
+        .d-flex { flex-wrap: wrap; }
+        .sidebar { width: 100%; min-height: auto; }
+        .col-lg-8, .col-lg-4, .col-md-6, .col-md-4, .col-12 { max-width: 100%; flex: 0 0 100%; }
+        .stepper { flex-wrap: wrap; }
+        .step-connector { display: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+
+      :focus-visible { outline: 2px solid var(--teal-mid); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <div class="d-flex">
+      <aside class="sidebar p-3">
+        <div class="brand-mark">
+          <span class="dot"></span>
+          <h4>AI Health Companion</h4>
+        </div>
+        <p class="text-muted small mb-4">Patient wellness and medical support</p>
+        <ul class="nav flex-column" style="list-style: none; margin: 0; padding: 0;">
+          {% if current_user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('reports.list_reports') }}">Reports</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('chatbot.chat') }}">AI Chat</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('diet.index') }}">Diet</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('exercise.index') }}">Exercise</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('medicines.index') }}">Medicines</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('appointments.index') }}">Appointments</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('pdf_generator.index') }}">PDF Summary</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('profile.index') }}">Profile</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link active" href="{{ url_for('auth.register') }}">Register</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+          {% endif %}
+        </ul>
+      </aside>
+
+      <main class="main-content p-4 flex-grow-1">
+        <nav class="navbar px-4 py-3 mb-4">
+          <div>
+            <span class="eyebrow">Get started</span>
+            <h5>Create your patient account</h5>
+          </div>
+          <div>
+            {% if current_user.is_authenticated %}
+            <span class="me-3 small text-muted">Hello, {{ current_user.full_name }}</span>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('auth.login') }}">Sign in</a>
+            {% endif %}
+          </div>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="row justify-content-center">
+          <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+              <h2 class="section-title">Create your patient account</h2>
+              <p class="section-sub">Two quick steps — your account, then a short health profile so your dashboard is ready on day one.</p>
+
+              <div class="stepper">
+                <div class="step-node active" data-step-node="1">
+                  <span class="circle">1</span>
+                  <span class="step-text">Account</span>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step-node" data-step-node="2">
+                  <span class="circle">2</span>
+                  <span class="step-text">Health profile</span>
+                </div>
+              </div>
+
+              <form method="post" id="register-form" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+                <!-- Step 1: Account -->
+                <div class="form-step active" data-step="1">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label" for="full_name">Full name</label>
+                      <input class="form-control" id="full_name" name="full_name" placeholder="Jordan Lee" required />
+                      <span class="field-error">Enter your full name.</span>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="email">Email</label>
+                      <input class="form-control" id="email" name="email" type="email" placeholder="you@example.com" required />
+                      <span class="field-error">Enter a valid email address.</span>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="password">Password</label>
+                      <div class="input-group" id="password-group">
+                        <input class="form-control" id="password" name="password" type="password" placeholder="At least 8 characters" required minlength="8" />
+                        <button type="button" class="toggle-visibility" id="toggle-password" aria-label="Show password">Show</button>
+                      </div>
+                      <span class="field-error">Use at least 8 characters.</span>
+                      <div class="strength-meter" id="strength-meter">
+                        <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                      </div>
+                      <p class="strength-label" id="strength-label">Password strength</p>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="phone">Phone number</label>
+                      <input class="form-control" id="phone" name="phone" type="tel" placeholder="+1 (555) 123-4567" />
+                      <p class="form-hint">Used only for appointment reminders.</p>
+                    </div>
+                  </div>
+                  <div class="step-actions">
+                    <span></span>
+                    <button type="button" class="btn btn-primary" id="to-step-2">Continue to health profile</button>
+                  </div>
+                </div>
+
+                <!-- Step 2: Health profile -->
+                <div class="form-step" data-step="2">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label" for="date_of_birth">Date of birth</label>
+                      <input class="form-control" id="date_of_birth" name="date_of_birth" type="date" />
+                      <span class="field-error">Enter a valid date of birth.</span>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="gender">Gender</label>
+                      <select class="form-select" id="gender" name="gender">
+                        <option value="" selected disabled>Select one</option>
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                        <option value="non_binary">Non-binary</option>
+                        <option value="prefer_not_to_say">Prefer not to say</option>
+                        <option value="self_described">Prefer to self-describe</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label" for="height">Height (cm)</label>
+                      <input class="form-control" id="height" name="height" type="number" step="0.1" min="30" max="272" placeholder="170" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label" for="weight">Weight (kg)</label>
+                      <input class="form-control" id="weight" name="weight" type="number" step="0.1" min="2" max="500" placeholder="68" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label" for="blood_group">Blood group</label>
+                      <select class="form-select" id="blood_group" name="blood_group">
+                        <option value="" selected disabled>Select</option>
+                        <option>O+</option><option>O-</option>
+                        <option>A+</option><option>A-</option>
+                        <option>B+</option><option>B-</option>
+                        <option>AB+</option><option>AB-</option>
+                        <option>Not sure</option>
+                      </select>
+                    </div>
+
+                    <div class="col-12" id="bmi-preview" style="display: none;">
+                      <div class="bmi-card">
+                        <div class="bmi-row">
+                          <span>Estimated BMI</span>
+                          <span class="bmi-value" id="bmi-value">—</span>
+                        </div>
+                        <span class="bmi-tag" id="bmi-tag">—</span>
+                        <p>This is a rough starting point — your care team will interpret it alongside your full history.</p>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <label class="form-label" for="emergency_contact">Emergency contact</label>
+                      <input class="form-control" id="emergency_contact" name="emergency_contact" placeholder="Name and phone number" />
+                    </div>
+                  </div>
+                  <div class="step-actions">
+                    <button type="button" class="btn btn-ghost" id="back-to-step-1">Back</button>
+                    <button class="btn btn-primary" type="submit" id="register-submit">
+                      <span class="btn-label">Create account</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        var steps = document.querySelectorAll('.form-step');
+        var stepNodes = document.querySelectorAll('.step-node');
+        var toStep2 = document.getElementById('to-step-2');
+        var backToStep1 = document.getElementById('back-to-step-1');
+        var form = document.getElementById('register-form');
+
+        function goToStep(n) {
+          steps.forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-step') === String(n)); });
+          stepNodes.forEach(function (node) {
+            var stepNum = Number(node.getAttribute('data-step-node'));
+            node.classList.toggle('active', stepNum === n);
+            node.classList.toggle('done', stepNum < n);
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ---- Step 1 validation before advancing ----
+        function validateStep1() {
+          var ok = true;
+          var fullName = document.getElementById('full_name');
+          var email = document.getElementById('email');
+          var password = document.getElementById('password');
+          var passwordGroup = document.getElementById('password-group');
+
+          if (!fullName.value.trim()) { fullName.classList.add('is-invalid'); ok = false; }
+          else { fullName.classList.remove('is-invalid'); }
+
+          var emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+          email.classList.toggle('is-invalid', !emailValid);
+          if (!emailValid) ok = false;
+
+          var passwordValid = password.value.length >= 8;
+          passwordGroup.classList.toggle('is-invalid', !passwordValid);
+          if (!passwordValid) ok = false;
+
+          return ok;
+        }
+
+        toStep2.addEventListener('click', function () {
+          if (validateStep1()) { goToStep(2); }
+        });
+        backToStep1.addEventListener('click', function () { goToStep(1); });
+
+        // ---- Password visibility ----
+        var passwordField = document.getElementById('password');
+        var toggleBtn = document.getElementById('toggle-password');
+        toggleBtn.addEventListener('click', function () {
+          var isHidden = passwordField.type === 'password';
+          passwordField.type = isHidden ? 'text' : 'password';
+          toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
+        });
+
+        // ---- Password strength meter ----
+        var strengthMeter = document.getElementById('strength-meter');
+        var strengthLabel = document.getElementById('strength-label');
+        passwordField.addEventListener('input', function () {
+          var value = passwordField.value;
+          var score = 0;
+          if (value.length >= 8) score++;
+          if (value.length >= 12) score++;
+          if (/[A-Z]/.test(value) && /[a-z]/.test(value)) score++;
+          if (/[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value)) score++;
+
+          strengthMeter.className = 'strength-meter';
+          var labels = ['Password strength', 'Weak', 'Fair', 'Good', 'Strong'];
+          var classes = ['', 'strength-weak', 'strength-fair', 'strength-good', 'strength-strong'];
+          if (value.length === 0) {
+            strengthLabel.textContent = labels[0];
+          } else {
+            var idx = Math.max(1, score);
+            strengthMeter.classList.add(classes[idx]);
+            strengthLabel.textContent = labels[idx];
+          }
+        });
+
+        // ---- Live BMI preview ----
+        var heightField = document.getElementById('height');
+        var weightField = document.getElementById('weight');
+        var bmiPreview = document.getElementById('bmi-preview');
+        var bmiValue = document.getElementById('bmi-value');
+        var bmiTag = document.getElementById('bmi-tag');
+
+        function updateBmi() {
+          var h = parseFloat(heightField.value);
+          var w = parseFloat(weightField.value);
+          if (!h || !w || h <= 0 || w <= 0) { bmiPreview.style.display = 'none'; return; }
+          var meters = h / 100;
+          var bmi = w / (meters * meters);
+          var tag = 'Moderate';
+          if (bmi < 18.5) tag = 'Below typical range';
+          else if (bmi < 25) tag = 'Typical range';
+          else if (bmi < 30) tag = 'Above typical range';
+          else tag = 'Well above typical range';
+          bmiValue.textContent = bmi.toFixed(1);
+          bmiTag.textContent = tag;
+          bmiPreview.style.display = 'block';
+        }
+        heightField.addEventListener('input', updateBmi);
+        weightField.addEventListener('input', updateBmi);
+
+        // ---- Final submit guard ----
+        form.addEventListener('submit', function (e) {
+          if (!validateStep1()) {
+            e.preventDefault();
+            goToStep(1);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

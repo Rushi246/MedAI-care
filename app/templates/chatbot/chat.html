@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Health Companion — AI Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #16261f;
+        --ink-soft: #4b5d55;
+        --paper: #f1f6f2;
+        --card: #ffffff;
+        --line: #dde6e0;
+
+        --teal-deep: #17342e;
+        --teal-mid: #2f7d69;
+        --teal-soft: #e6f1ec;
+
+        --coral: #e2694b;
+        --coral-soft: #fbe9e3;
+
+        --amber: #c98a1f;
+        --amber-soft: #faf1de;
+
+        --font-display: "Fraunces", serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "IBM Plex Mono", monospace;
+
+        --radius-lg: 1.25rem;
+        --radius-md: 0.85rem;
+        --radius-sm: 0.5rem;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        font-family: var(--font-body);
+        color: var(--ink);
+      }
+
+      .d-flex { display: flex; flex-wrap: nowrap; }
+      .flex-column { display: flex; flex-direction: column; }
+      .flex-grow-1 { flex: 1 1 auto; }
+      .p-2 { padding: 0.5rem; }
+      .p-3 { padding: 1rem; }
+      .p-4 { padding: 1.75rem; }
+      .px-4 { padding-left: 1.75rem; padding-right: 1.75rem; }
+      .py-3 { padding-top: 1rem; padding-bottom: 1rem; }
+      .mb-4 { margin-bottom: 1.5rem; }
+      .mb-3 { margin-bottom: 1rem; }
+      .mb-2 { margin-bottom: 0.75rem; }
+      .mb-0 { margin-bottom: 0; }
+      .mt-3 { margin-top: 1rem; }
+      .me-2 { margin-right: 0.5rem; }
+      .me-3 { margin-right: 1rem; }
+      .row { display: flex; flex-wrap: wrap; margin: 0 -0.75rem; }
+      .row.g-4 { gap: 1.75rem; }
+      .justify-content-between { justify-content: space-between; }
+      .align-items-center { align-items: center; }
+
+      /* ---- Sidebar ---- */
+      .sidebar {
+        width: 264px;
+        min-height: 100vh;
+        background: var(--teal-deep);
+        color: #f1f6f2;
+      }
+      .sidebar .brand-mark { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+      .sidebar .brand-mark .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); flex-shrink: 0; }
+      .sidebar h4 { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; margin: 0; color: #fff; }
+      .sidebar p { color: #a9c2b9; }
+      .sidebar .nav-link {
+        display: flex; align-items: center; gap: 0.6rem; text-decoration: none;
+        padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); margin-bottom: 0.25rem;
+        color: #cfe1da; font-size: 0.925rem; transition: background 0.15s ease, color 0.15s ease;
+      }
+      .sidebar .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+      .sidebar .nav-link.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
+
+      .main-content { background: var(--paper); }
+
+      .navbar {
+        display: flex; justify-content: space-between; align-items: center;
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      }
+      .navbar h5 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 0; color: var(--teal-deep); }
+      .navbar .eyebrow {
+        font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--teal-mid); display: block; margin-bottom: 0.2rem;
+      }
+
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+      .border-0 { border: 0 !important; }
+      .rounded-4 { border-radius: var(--radius-lg); }
+      .shadow-sm { box-shadow: 0 12px 32px rgba(23, 52, 46, 0.06); }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+        padding: 0.8rem 1.15rem; border-radius: var(--radius-md); text-decoration: none;
+        border: 1px solid transparent; font-family: var(--font-body); font-weight: 600;
+        font-size: 0.925rem; cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary { background: var(--teal-mid); color: #fff; border-color: var(--teal-mid); }
+      .btn-primary:hover { background: #256656; }
+      .btn-primary:disabled { background: #9cbcb0; border-color: #9cbcb0; cursor: not-allowed; }
+      .btn-outline-primary { background: transparent; color: var(--teal-mid); border-color: var(--teal-mid); }
+      .btn-outline-primary:hover { background: var(--teal-soft); }
+      .btn-sm { padding: 0.5rem 0.8rem; font-size: 0.8rem; }
+
+      .text-muted { color: var(--ink-soft); }
+      .small { font-size: 0.875rem; }
+
+      .alert { padding: 0.9rem 1.15rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.925rem; }
+      .alert.alert-success { background: var(--teal-soft); color: #1c5344; border: 1px solid #bfe0d2; }
+      .alert.alert-danger { background: var(--coral-soft); color: #9c3d26; border: 1px solid #f2c3b1; }
+      .alert.alert-warning { background: var(--amber-soft); color: #7a5804; border: 1px solid #eed6a0; }
+      .alert.alert-info { background: var(--teal-soft); color: #1b4f91; border: 1px solid #bfe0d2; }
+
+      .section-title { font-family: var(--font-display); font-weight: 500; font-size: 1.6rem; color: var(--teal-deep); margin: 0 0 0.25rem 0; }
+      .section-sub { color: var(--ink-soft); font-size: 0.9rem; margin: 0; }
+
+      /* ---- Safety banner ---- */
+      .safety-banner {
+        display: flex;
+        gap: 0.65rem;
+        align-items: flex-start;
+        background: var(--amber-soft);
+        border: 1px solid #eed6a0;
+        border-radius: var(--radius-md);
+        padding: 0.8rem 1rem;
+        font-size: 0.82rem;
+        color: #7a5804;
+        margin: 1rem 0 1.25rem 0;
+      }
+      .safety-banner .glyph { font-family: var(--font-mono); flex-shrink: 0; }
+
+      /* ---- Quick prompt chips ---- */
+      .prompt-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+      .prompt-chip {
+        font-size: 0.8rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #fbfdfc;
+        color: var(--teal-deep);
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .prompt-chip:hover { background: var(--teal-soft); border-color: var(--teal-mid); transform: translateY(-1px); }
+
+      .welcome-card {
+        background: linear-gradient(135deg, var(--teal-soft), #f8fdfb);
+        border: 1px solid #cfe7db;
+        border-radius: var(--radius-md);
+        padding: 0.9rem 1rem;
+        margin-bottom: 0.9rem;
+        color: var(--teal-deep);
+        font-size: 0.92rem;
+        line-height: 1.55;
+      }
+
+      /* ---- Chat thread ---- */
+      .chat-thread {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-height: 460px;
+        overflow-y: auto;
+        padding: 0.25rem 0.25rem 0.5rem 0.25rem;
+        margin-bottom: 1rem;
+      }
+      .chat-row { display: flex; gap: 0.65rem; align-items: flex-start; }
+      .chat-row.role-user { flex-direction: row-reverse; }
+      .avatar {
+        width: 30px; height: 30px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--font-mono); font-size: 0.75rem; flex-shrink: 0;
+      }
+      .role-assistant .avatar { background: var(--teal-soft); color: var(--teal-deep); }
+      .role-user .avatar { background: var(--teal-deep); color: #fff; }
+      .bubble {
+        max-width: 82%;
+        padding: 0.8rem 1rem;
+        border-radius: 1rem;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        box-shadow: 0 8px 16px rgba(23, 52, 46, 0.04);
+      }
+      .role-assistant .bubble { background: #fbfdfc; border: 1px solid var(--line); color: var(--ink); border-top-left-radius: 0.3rem; }
+      .role-user .bubble { background: linear-gradient(135deg, var(--teal-mid), #2d8b72); color: #fff; border-top-right-radius: 0.3rem; }
+      .bubble-meta {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        color: var(--ink-soft);
+        margin-top: 0.3rem;
+      }
+      .role-user .bubble-meta { text-align: right; color: #a9c2b9; }
+
+      .bubble-attachments { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.45rem; }
+      .bubble-attachments img {
+        width: 64px; height: 64px; object-fit: cover; border-radius: 0.5rem; border: 1px solid rgba(0,0,0,0.08);
+        display: block;
+      }
+      .bubble-attachments .file-chip {
+        display: flex; align-items: center; gap: 0.3rem;
+        font-family: var(--font-mono); font-size: 0.68rem;
+        padding: 0.3rem 0.55rem; border-radius: 0.5rem;
+        background: rgba(255,255,255,0.5);
+      }
+      .role-assistant .bubble-attachments .file-chip { background: var(--teal-soft); color: var(--teal-deep); }
+      .role-user .bubble-attachments .file-chip { background: rgba(255,255,255,0.18); color: #fff; }
+
+      .typing-indicator { display: none; }
+      .typing-indicator.visible { display: flex; }
+      .typing-indicator .bubble { display: flex; gap: 0.3rem; align-items: center; padding: 0.85rem 1rem; }
+      .typing-indicator .dot {
+        width: 6px; height: 6px; border-radius: 50%; background: var(--ink-soft);
+        animation: bounce 1.2s infinite ease-in-out;
+      }
+      .typing-indicator .dot:nth-child(2) { animation-delay: 0.15s; }
+      .typing-indicator .dot:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+      .empty-thread { text-align: center; color: var(--ink-soft); padding: 2rem 1rem; font-size: 0.9rem; }
+
+      /* ---- Composer ---- */
+      .composer { position: relative; }
+
+      /* Attachment previews above the textarea */
+      .attachment-tray {
+        display: none;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        padding: 0.7rem 0.7rem 0;
+      }
+      .attachment-tray.visible { display: flex; }
+      .attachment-item {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        border-radius: 0.6rem;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: #fbfdfc;
+        flex-shrink: 0;
+      }
+      .attachment-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .attachment-item.is-file {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 0.15rem; padding: 0.3rem; text-align: center;
+      }
+      .attachment-item .file-glyph { font-family: var(--font-mono); font-size: 1rem; color: var(--teal-mid); }
+      .attachment-item .file-name {
+        font-size: 0.6rem; color: var(--ink-soft); line-height: 1.15;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%;
+      }
+      .attachment-item .remove-attachment {
+        position: absolute; top: 2px; right: 2px;
+        width: 18px; height: 18px; border-radius: 50%;
+        background: rgba(23, 38, 31, 0.75); color: #fff;
+        border: none; font-size: 0.7rem; line-height: 1; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; padding: 0;
+      }
+      .attachment-item .remove-attachment:hover { background: var(--coral); }
+
+      .composer-body {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.35rem;
+        padding: 0.5rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: #fbfdfc;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+      }
+      .composer-body:focus-within {
+        border-color: var(--teal-mid); box-shadow: 0 0 0 4px var(--teal-soft); background: #fff;
+      }
+      .composer-body textarea {
+        flex: 1 1 auto;
+        resize: none;
+        border: none;
+        background: transparent;
+        padding: 0.5rem 0.4rem;
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        max-height: 160px;
+        overflow-y: auto;
+      }
+      .composer-body textarea:focus { outline: none; }
+
+      .composer-tools { display: flex; gap: 0.2rem; flex-shrink: 0; }
+      .tool-btn {
+        width: 38px; height: 38px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 50%; border: 1px solid var(--line); background: #fff;
+        color: var(--teal-mid); cursor: pointer; flex-shrink: 0;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .tool-btn:hover { background: var(--teal-soft); border-color: var(--teal-mid); }
+      .tool-btn svg { width: 18px; height: 18px; display: block; }
+
+      .composer .send-btn { flex-shrink: 0; padding: 0.6rem 1rem; font-size: 0.85rem; align-self: flex-end; }
+
+      .composer-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.4rem;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--ink-soft);
+      }
+      .char-count.over { color: var(--coral); }
+
+      /* ---- Context card ---- */
+      .context-card {
+        background: var(--teal-soft);
+        border-radius: var(--radius-md);
+        padding: 1rem 1.15rem;
+      }
+      .context-card h6 { margin: 0 0 0.5rem 0; font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--teal-mid); }
+      .context-card p { margin: 0; font-size: 0.875rem; color: var(--teal-deep); line-height: 1.5; }
+
+      .history-item { padding: 0.65rem 0; border-bottom: 1px dashed var(--line); }
+      .history-item:last-child { border-bottom: none; }
+      .history-role { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--teal-mid); }
+      .history-message { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.2rem; }
+
+      /* ---- Split screen layout (immune to the old col collapse) ---- */
+      .split-screen {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        gap: 1.75rem;
+        margin: 0;
+      }
+      .split-screen > .split-col { flex: 1 1 0; min-width: 0; padding: 0; }
+      .split-col.split-main { flex: 2 1 0; }
+      .split-col.split-side { flex: 1 1 0; }
+
+      @media (max-width: 992px) {
+        .d-flex { flex-wrap: wrap; }
+        .sidebar { width: 100%; min-height: auto; }
+      }
+
+      @media (max-width: 760px) {
+        .split-screen { flex-wrap: wrap; }
+        .split-screen > .split-col { flex: 0 0 100%; max-width: 100%; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; animation: none !important; }
+      }
+
+      :focus-visible { outline: 2px solid var(--teal-mid); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <div class="d-flex">
+      <aside class="sidebar p-3">
+        <div class="brand-mark">
+          <span class="dot"></span>
+          <h4>AI Health Companion</h4>
+        </div>
+        <p class="text-muted small mb-4">Patient wellness and medical support</p>
+        <ul class="nav flex-column" style="list-style: none; margin: 0; padding: 0;">
+          {% if current_user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('reports.list_reports') }}">Reports</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{{ url_for('chatbot.chat') }}">AI Chat</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('diet.index') }}">Diet</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('exercise.index') }}">Exercise</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('medicines.index') }}">Medicines</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('appointments.index') }}">Appointments</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('pdf_generator.index') }}">PDF Summary</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('profile.index') }}">Profile</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Register</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+          {% endif %}
+        </ul>
+      </aside>
+
+      <main class="main-content p-4 flex-grow-1">
+        <nav class="navbar px-4 py-3 mb-4">
+          <div>
+            <span class="eyebrow">Ask anything</span>
+            <h5>AI medical chat</h5>
+          </div>
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <button type="button" class="btn btn-outline-primary btn-sm" id="new-chat-btn" title="Start new conversation">
+              <svg style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              New
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm" id="delete-chat-btn" title="Delete all chat history">
+              <svg style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              Delete
+            </button>
+            {% if current_user.is_authenticated %}
+            <span class="me-3 small text-muted">Hello, {{ current_user.full_name }}</span>
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
+            {% else %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login') }}">Sign in</a>
+            {% endif %}
+          </div>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="split-screen">
+          <!-- LEFT / MAIN: Chat -->
+          <div class="split-col split-main">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+              <h2 class="section-title">AI medical chat</h2>
+              <p class="section-sub">Ask about your reports, nutrition, or general wellness.</p>
+
+              <div class="safety-banner">
+                <span class="glyph">i</span>
+                <span>This assistant offers general information only — it doesn't diagnose or replace your clinician. For urgent symptoms, contact emergency services or your doctor directly.</span>
+              </div>
+
+              <div class="welcome-card">
+                <strong>Hi there 👋</strong><br />
+                Ask me anything about your health, medications, diet, exercise, or latest reports. I’ll try to answer in a simple and friendly way.
+              </div>
+
+              <div class="prompt-chips">
+                <button type="button" class="prompt-chip" data-prompt="Explain my latest report in plain language">Explain my latest report</button>
+                <button type="button" class="prompt-chip" data-prompt="Any diet suggestions based on my recent data?">Diet suggestions</button>
+                <button type="button" class="prompt-chip" data-prompt="Remind me what my medicines are for">About my medicines</button>
+                <button type="button" class="prompt-chip" data-prompt="What should I ask my doctor at my next visit?">Questions for my doctor</button>
+              </div>
+
+              <div class="chat-thread" id="chat-thread">
+                {% for item in history %}
+                <div class="chat-row role-{{ 'user' if item.role == 'user' else 'assistant' }}">
+                  <div class="avatar">{{ 'You' if item.role == 'user' else 'AI' }}</div>
+                  <div>
+                    <div class="bubble">{{ item.message }}</div>
+                    <div class="bubble-meta">{{ item.role.title() }}{% if item.timestamp %} · {{ item.timestamp }}{% endif %}</div>
+                  </div>
+                </div>
+                {% else %}
+                <p class="empty-thread">No chat history yet — ask your first question below, or try one of the suggestions above.</p>
+                {% endfor %}
+
+                <div class="chat-row role-assistant typing-indicator" id="typing-indicator">
+                  <div class="avatar">AI</div>
+                  <div class="bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                </div>
+              </div>
+
+              <form method="post" id="chat-form" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div class="composer-hint text-muted small mb-2">Try: “hello”, “what does my report mean?”, or “any diet suggestions?”</div>
+
+                <!-- Hidden native inputs, triggered by the toolbar buttons -->
+                <input type="file" id="file-input" name="attachments" accept="image/*,.pdf,.doc,.docx,.txt" multiple hidden />
+                <input type="file" id="camera-input" name="attachments" accept="image/*" capture="environment" hidden />
+
+                <div class="composer">
+                  <div class="attachment-tray" id="attachment-tray"></div>
+
+                  <div class="composer-body">
+                    <div class="composer-tools">
+                      <button type="button" class="tool-btn" id="attach-btn" title="Attach a file" aria-label="Attach a file">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M21.44 11.05l-9.19 9.19a5 5 0 0 1-7.07-7.07l9.19-9.19a3.5 3.5 0 0 1 4.95 4.95l-9.2 9.19a1.5 1.5 0 0 1-2.12-2.12l8.49-8.48"></path>
+                        </svg>
+                      </button>
+                      <button type="button" class="tool-btn" id="camera-btn" title="Take a photo" aria-label="Take a photo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                          <circle cx="12" cy="13" r="4"></circle>
+                        </svg>
+                      </button>
+                    </div>
+
+                    <textarea
+                      name="question"
+                      id="question"
+                      rows="1"
+                      maxlength="1000"
+                      placeholder="Ask about your reports, nutrition, or general wellness"
+                      required
+                    ></textarea>
+
+                    <button type="submit" class="btn btn-primary send-btn" id="send-btn">Send</button>
+                  </div>
+
+                  <div class="composer-meta">
+                    <span>Enter to send · Shift + Enter for a new line · Attach files or a photo with the icons</span>
+                    <span class="char-count" id="char-count">0 / 1000</span>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- RIGHT / SIDE: Context + history -->
+          <div class="split-col split-side">
+            <div class="card shadow-sm border-0 rounded-4 p-4 mb-4">
+              <h5 class="mb-3" style="font-family: var(--font-display); font-weight: 500; color: var(--teal-deep);">Latest summary context</h5>
+              <div class="context-card">
+                <h6>Feeding this conversation</h6>
+                <p>{{ latest_summary }}</p>
+              </div>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+              <h5 class="mb-3" style="font-family: var(--font-display); font-weight: 500; color: var(--teal-deep);">Conversation history</h5>
+              {% for item in history %}
+              <div class="history-item">
+                <div class="history-role">{{ item.role }}</div>
+                <div class="history-message">{{ item.message }}</div>
+              </div>
+              {% else %}
+              <p class="text-muted small">No chat history yet.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        var textarea = document.getElementById('question');
+        var form = document.getElementById('chat-form');
+        var sendBtn = document.getElementById('send-btn');
+        var charCount = document.getElementById('char-count');
+        var thread = document.getElementById('chat-thread');
+        var typingIndicator = document.getElementById('typing-indicator');
+        var chips = document.querySelectorAll('.prompt-chip');
+
+        // ---- Auto-resize the textarea ----
+        function resize() {
+          textarea.style.height = 'auto';
+          textarea.style.height = Math.min(textarea.scrollHeight, 160) + 'px';
+        }
+        textarea.addEventListener('input', function () {
+          resize();
+          var len = textarea.value.length;
+          charCount.textContent = len + ' / 1000';
+          charCount.classList.toggle('over', len > 900);
+        });
+        resize();
+
+        // ---- Enter to send, Shift+Enter for newline ----
+        textarea.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            if (textarea.value.trim() || pendingFiles.length) { form.requestSubmit ? form.requestSubmit() : form.submit(); }
+          }
+        });
+
+        // ---- Quick prompt chips fill the composer ----
+        chips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            textarea.value = chip.getAttribute('data-prompt');
+            textarea.focus();
+            resize();
+            charCount.textContent = textarea.value.length + ' / 1000';
+          });
+        });
+
+        // ---- Auto-scroll thread to latest message on load ----
+        thread.scrollTop = thread.scrollHeight;
+
+        // ---- File upload + camera capture ----
+        var fileInput = document.getElementById('file-input');
+        var cameraInput = document.getElementById('camera-input');
+        var attachBtn = document.getElementById('attach-btn');
+        var cameraBtn = document.getElementById('camera-btn');
+        var tray = document.getElementById('attachment-tray');
+        var pendingFiles = []; // { file, id }
+        var nextId = 1;
+
+        attachBtn.addEventListener('click', function () { fileInput.click(); });
+        cameraBtn.addEventListener('click', function () { cameraInput.click(); });
+
+        fileInput.addEventListener('change', function () {
+          addFiles(fileInput.files);
+          fileInput.value = '';
+        });
+        cameraInput.addEventListener('change', function () {
+          addFiles(cameraInput.files);
+          cameraInput.value = '';
+        });
+
+        function addFiles(fileList) {
+          Array.prototype.forEach.call(fileList, function (file) {
+            pendingFiles.push({ file: file, id: nextId++ });
+          });
+          renderTray();
+        }
+
+        function removeFile(id) {
+          pendingFiles = pendingFiles.filter(function (f) { return f.id !== id; });
+          renderTray();
+        }
+
+        function renderTray() {
+          tray.innerHTML = '';
+          if (!pendingFiles.length) {
+            tray.classList.remove('visible');
+            syncInputsWithPending();
+            return;
+          }
+          tray.classList.add('visible');
+          pendingFiles.forEach(function (entry) {
+            var item = document.createElement('div');
+            var isImage = entry.file.type.indexOf('image/') === 0;
+
+            if (isImage) {
+              item.className = 'attachment-item';
+              var img = document.createElement('img');
+              img.src = URL.createObjectURL(entry.file);
+              item.appendChild(img);
+            } else {
+              item.className = 'attachment-item is-file';
+              var glyph = document.createElement('div');
+              glyph.className = 'file-glyph';
+              glyph.textContent = '.' + (entry.file.name.split('.').pop() || 'file').toUpperCase();
+              var name = document.createElement('div');
+              name.className = 'file-name';
+              name.textContent = entry.file.name;
+              item.appendChild(glyph);
+              item.appendChild(name);
+            }
+
+            var removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'remove-attachment';
+            removeBtn.setAttribute('aria-label', 'Remove attachment');
+            removeBtn.textContent = '×';
+            removeBtn.addEventListener('click', function () { removeFile(entry.id); });
+            item.appendChild(removeBtn);
+
+            tray.appendChild(item);
+          });
+          syncInputsWithPending();
+        }
+
+        // Keep a single source of truth (pendingFiles) synced into file-input
+        // so both the attach button and camera button contribute to one upload set.
+        function syncInputsWithPending() {
+          if (typeof DataTransfer === 'undefined') return; // very old browsers: skip sync, fine to leave as-is
+          var dt = new DataTransfer();
+          pendingFiles.forEach(function (entry) { dt.items.add(entry.file); });
+          fileInput.files = dt.files;
+          // camera-input stays empty; its captures are merged into fileInput above
+          cameraInput.value = '';
+        }
+
+        // ---- Show a typing indicator + disable the button while the request is in flight ----
+        form.addEventListener('submit', function () {
+          if (!textarea.value.trim() && !pendingFiles.length) return;
+          typingIndicator.classList.add('visible');
+          thread.scrollTop = thread.scrollHeight;
+          sendBtn.setAttribute('disabled', 'disabled');
+          sendBtn.textContent = 'Sending…';
+        });
+
+        // ---- New conversation button ----
+        var newChatBtn = document.getElementById('new-chat-btn');
+        if (newChatBtn) {
+          newChatBtn.addEventListener('click', function () {
+            if (confirm('Start a new conversation? This will clear your current chat history.')) {
+              var form = document.createElement('form');
+              form.method = 'POST';
+              form.action = '{{ url_for("chatbot.clear_chat") }}';
+              
+              var csrfInput = document.createElement('input');
+              csrfInput.type = 'hidden';
+              csrfInput.name = 'csrf_token';
+              csrfInput.value = '{{ csrf_token() }}';
+              form.appendChild(csrfInput);
+              
+              document.body.appendChild(form);
+              form.submit();
+            }
+          });
+        }
+
+        // ---- Delete all chat button ----
+        var deleteChatBtn = document.getElementById('delete-chat-btn');
+        if (deleteChatBtn) {
+          deleteChatBtn.addEventListener('click', function () {
+            if (confirm('Delete all chat history? This cannot be undone.')) {
+              var form = document.createElement('form');
+              form.method = 'POST';
+              form.action = '{{ url_for("chatbot.clear_chat") }}';
+              
+              var csrfInput = document.createElement('input');
+              csrfInput.type = 'hidden';
+              csrfInput.name = 'csrf_token';
+              csrfInput.value = '{{ csrf_token() }}';
+              form.appendChild(csrfInput);
+              
+              document.body.appendChild(form);
+              form.submit();
+            }
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
